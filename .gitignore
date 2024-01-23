@@ -1,0 +1,5 @@
+bin/anwesenheit.app 
+anwesenheit
+SDL2.framework 
+imgui-1.89.9 
+main.macosarm.o
