@@ -28,9 +28,9 @@ int main() {
     SDL_Window* window = SDL_CreateWindow("Anwesenheit", 
         SDL_WINDOWPOS_CENTERED, 
         SDL_WINDOWPOS_CENTERED, 
-        800, 
+        320, 
         480, 
-        SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN);  // TODO: or SDL_WINDOW_FULLSCREEN_DESKTOP ?
+        SDL_WINDOW_OPENGL);  // TODO: or SDL_WINDOW_FULLSCREEN_DESKTOP ?
         // SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN_DESKTOP);
     // TODO: recalibrate mouse position  (don't need with SDL_WINDOW_FULLSCREEN)
     SDL_GLContext gl_context = SDL_GL_CreateContext(window);
@@ -80,8 +80,8 @@ int main() {
         ImGui::Begin("B 038", NULL, ImGuiWindowFlags_NoCollapse); // non collapsible
 
         // Make thie window full screen  // TODO: production
-        // ImGui::SetWindowPos(ImVec2(0, 0));
-        // ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y));
+        ImGui::SetWindowPos(ImVec2(0, 0));
+        ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y));
 
         if (ImGui::CollapsingHeader("Anwesenheit", ImGuiTreeNodeFlags_DefaultOpen))
         {
@@ -91,7 +91,7 @@ int main() {
 
             // status
             ImGui::Separator();
-            ImGui::Columns(2, "table1"); // 4-ways, with border
+            ImGui::Columns(2, "table1", false); // 4-ways, with border
             ImGui::TextWrapped("Live-Status"); ImGui::NextColumn();
             ImGui::TextWrapped("🔴 🟢 ⚫️ 🟡 Büro [noch 3 Stunden] [un]besetzt"); ImGui::NextColumn();  // TODO
             ImGui::TextWrapped("Verbleibende Zeit mit Anwesenheit"); ImGui::NextColumn();
@@ -127,7 +127,7 @@ int main() {
 
         ImGui::End();
 
-        ImGui::ShowDemoWindow();
+        // ImGui::ShowDemoWindow();
 
         // Rendering
         ImGui::Render();
