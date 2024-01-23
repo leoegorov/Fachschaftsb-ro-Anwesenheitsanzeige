@@ -76,13 +76,12 @@ int main() {
         ImGui::NewFrame();
 
         // Here goes the ImGui code to create GUI elements
-        // ImGui::ShowDemoWindow();
 
         ImGui::Begin("B 038", NULL, ImGuiWindowFlags_NoCollapse); // non collapsible
 
-        // Make thie window full screen
-        ImGui::SetWindowPos(ImVec2(0, 0));
-        ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y));
+        // Make thie window full screen  // TODO: production
+        // ImGui::SetWindowPos(ImVec2(0, 0));
+        // ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y));
 
         if (ImGui::CollapsingHeader("Anwesenheit", ImGuiTreeNodeFlags_DefaultOpen))
         {
@@ -103,22 +102,26 @@ int main() {
             ImGui::Spacing();
 
             ImGui::Separator();
-            ImGui::Columns(2, "anwesenheit_control_area"); // 4-ways, with border
-            // Selectable 1
-            // Align text vertically
-            ImGui::AlignTextToFramePadding();
-            if (ImGui::Selectable("- 1 Stunde", false, 0, ImVec2(ImGui::GetWindowWidth() * 0.5f, 100))) {
-                // Handle selection
-            }
-            ImGui::NextColumn();
-            // Selectable 2
-            // Align text vertically
-            ImGui::AlignTextToFramePadding();
-            if (ImGui::Selectable("+ 1 Stunde", false, 0, ImVec2(ImGui::GetWindowWidth() * 0.5f, 100))) {
-                // Handle selection
-            }
-            ImGui::NextColumn();
-            ImGui::Columns(1);
+            // Buttons:
+            ImVec2 button_sz(130, 40);
+            // Save the original font scale
+            float originalFontScale = ImGui::GetIO().FontGlobalScale;
+            // Increase font scale
+            ImGui::GetIO().FontGlobalScale = 1.5f; // Adjust this value as needed
+            // Buttons
+            static int counter = 0;
+            float spacing = ImGui::GetStyle().ItemInnerSpacing.x;
+            ImGui::PushButtonRepeat(true);
+            // if (ImGui::ArrowButton("##left", ImGuiDir_Left)) { counter--; }
+            if (ImGui::Button("- 1 Stunde", button_sz)) { counter--; }
+            ImGui::SameLine(0.0f, spacing);
+            // ImGui::Text("%d", counter);
+            // ImGui::SameLine(0.0f, spacing);
+            // if (ImGui::ArrowButton("##right", ImGuiDir_Right)) { counter++; }
+            if (ImGui::Button("+ 1 Stunde", button_sz)) { counter++; }
+            ImGui::PopButtonRepeat();
+            // Reset to original font scale
+            // ImGui::GetIO().FontGlobalScale = originalFontScale;
             ImGui::Separator();
 
             ImGui::Spacing();
@@ -129,6 +132,8 @@ int main() {
         }
 
         ImGui::End();
+
+        ImGui::ShowDemoWindow();
 
         // Rendering
         ImGui::Render();
