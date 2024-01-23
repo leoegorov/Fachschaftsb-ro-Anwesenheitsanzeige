@@ -30,8 +30,8 @@ int main() {
         SDL_WINDOWPOS_CENTERED, 
         800, 
         480, 
-        // SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN);  // TODO: or SDL_WINDOW_FULLSCREEN_DESKTOP ?
-        SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN_DESKTOP);
+        SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN);  // TODO: or SDL_WINDOW_FULLSCREEN_DESKTOP ?
+        // SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN_DESKTOP);
     // TODO: recalibrate mouse position  (don't need with SDL_WINDOW_FULLSCREEN)
     SDL_GLContext gl_context = SDL_GL_CreateContext(window);
     SDL_GL_MakeCurrent(window, gl_context);
@@ -102,26 +102,20 @@ int main() {
             ImGui::Spacing();
 
             ImGui::Separator();
-            // Buttons:
-            ImVec2 button_sz(130, 40);
-            // Save the original font scale
-            float originalFontScale = ImGui::GetIO().FontGlobalScale;
-            // Increase font scale
-            ImGui::GetIO().FontGlobalScale = 1.5f; // Adjust this value as needed
             // Buttons
+            ImVec2 button_sz(40, 40);  // TODO
             static int counter = 0;
             float spacing = ImGui::GetStyle().ItemInnerSpacing.x;
             ImGui::PushButtonRepeat(true);
-            // if (ImGui::ArrowButton("##left", ImGuiDir_Left)) { counter--; }
-            if (ImGui::Button("- 1 Stunde", button_sz)) { counter--; }
-            ImGui::SameLine(0.0f, spacing);
-            // ImGui::Text("%d", counter);
-            // ImGui::SameLine(0.0f, spacing);
-            // if (ImGui::ArrowButton("##right", ImGuiDir_Right)) { counter++; }
-            if (ImGui::Button("+ 1 Stunde", button_sz)) { counter++; }
+            if (ImGui::ArrowButton("##left", ImGuiDir_Down)) { counter--; }
+            float buttonWidth = 40.0f;
+            float availableWidth = ImGui::GetContentRegionAvail().x;
+            float offset = availableWidth - buttonWidth + 25.0f;
+            offset = offset > 0 ? offset : 0;
+            ImGui::SameLine(offset);
+            if (ImGui::ArrowButton("##right", ImGuiDir_Up)) { counter++; }
+
             ImGui::PopButtonRepeat();
-            // Reset to original font scale
-            // ImGui::GetIO().FontGlobalScale = originalFontScale;
             ImGui::Separator();
 
             ImGui::Spacing();
