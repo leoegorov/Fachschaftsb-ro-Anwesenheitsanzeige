@@ -25,7 +25,14 @@ int main() {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
 
     // Create window with graphics context
-    SDL_Window* window = SDL_CreateWindow("ImGui + GLAD + SDL2 Example", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1280, 720, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+    SDL_Window* window = SDL_CreateWindow("Anwesenheit", 
+        SDL_WINDOWPOS_CENTERED, 
+        SDL_WINDOWPOS_CENTERED, 
+        800, 
+        480, 
+        // SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN);  // TODO: or SDL_WINDOW_FULLSCREEN_DESKTOP ?
+        SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN_DESKTOP);
+    // TODO: recalibrate mouse position  (don't need with SDL_WINDOW_FULLSCREEN)
     SDL_GLContext gl_context = SDL_GL_CreateContext(window);
     SDL_GL_MakeCurrent(window, gl_context);
     SDL_GL_SetSwapInterval(1); // Enable vsync
@@ -45,6 +52,9 @@ int main() {
     ImGui_ImplSDL2_InitForOpenGL(window, gl_context);
     ImGui_ImplOpenGL3_Init("#version 150");
 
+    // variables for app
+    bool transmit_duration = false;
+
     // Main loop
     bool done = false;
     while (!done) {
@@ -57,13 +67,68 @@ int main() {
                 done = true;
         }
 
+        // imgui helper functions
+        // ...
+
         // Start the Dear ImGui frame
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplSDL2_NewFrame(window);
         ImGui::NewFrame();
 
         // Here goes the ImGui code to create GUI elements
-        ImGui::ShowDemoWindow();
+        // ImGui::ShowDemoWindow();
+
+        ImGui::Begin("B 038", NULL, ImGuiWindowFlags_NoCollapse); // non collapsible
+
+        // Make thie window full screen
+        ImGui::SetWindowPos(ImVec2(0, 0));
+        ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y));
+
+        if (ImGui::CollapsingHeader("Anwesenheit", ImGuiTreeNodeFlags_DefaultOpen))
+        {
+            ImGui::TextWrapped("Einstellen, wie lange noch der Status \"Büro aktuell "
+                "besetzt\" auf der GAF-Webseite öffentlich angezeigt werden soll.");
+            // ImGui::Separator();
+
+            // status
+            ImGui::Separator();
+            ImGui::Columns(2, "table1"); // 4-ways, with border
+            ImGui::TextWrapped("Live-Status"); ImGui::NextColumn();
+            ImGui::TextWrapped("🔴 🟢 ⚫️ 🟡 Büro [noch 3 Stunden] [un]besetzt"); ImGui::NextColumn();  // TODO
+            ImGui::TextWrapped("Verbleibende Zeit mit Anwesenheit"); ImGui::NextColumn();
+            ImGui::TextWrapped("3 Stunden "); ImGui::NextColumn();  // TODO
+            ImGui::Columns(1);
+            ImGui::Separator();
+
+            ImGui::Spacing();
+
+            ImGui::Separator();
+            ImGui::Columns(2, "anwesenheit_control_area"); // 4-ways, with border
+            // Selectable 1
+            // Align text vertically
+            ImGui::AlignTextToFramePadding();
+            if (ImGui::Selectable("- 1 Stunde", false, 0, ImVec2(ImGui::GetWindowWidth() * 0.5f, 100))) {
+                // Handle selection
+            }
+            ImGui::NextColumn();
+            // Selectable 2
+            // Align text vertically
+            ImGui::AlignTextToFramePadding();
+            if (ImGui::Selectable("+ 1 Stunde", false, 0, ImVec2(ImGui::GetWindowWidth() * 0.5f, 100))) {
+                // Handle selection
+            }
+            ImGui::NextColumn();
+            ImGui::Columns(1);
+            ImGui::Separator();
+
+            ImGui::Spacing();
+
+            ImGui::Separator();
+            ImGui::Checkbox("Verbleibende Zeit übertragen", &transmit_duration);
+            ImGui::Separator();
+        }
+
+        ImGui::End();
 
         // Rendering
         ImGui::Render();
