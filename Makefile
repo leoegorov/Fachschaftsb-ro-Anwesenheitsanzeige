@@ -4,7 +4,7 @@ CC  = clang++
 # export MACOSX_DEPLOYMENT_TARGET = 10.15
 # WINCC = x86_64-w64-mingw32-g++
 
-SRC_C    = $(wildcard ./*.c)
+SRC_C    = $(wildcard ./*.c) ./glad/src/glad.c
 SRC_CPP  = $(wildcard ./*.cpp) $(wildcard ./imgui-1.89.9/*.cpp) \
 			$(wildcard ./imgui-1.89.9/backends/imgui_impl_opengl3.cpp ./imgui-1.89.9/backends/imgui_impl_sdl2.cpp)
 # SRC_LIN_C   = ./nativefiledialog/src/nfd_common.c ./nativefiledialog/src/nfd_gtk.c
