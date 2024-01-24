@@ -1,3 +1,8 @@
+#include <stdio.h>
+#include <fcntl.h>     // TODO: needed?
+#include <sys/stat.h>  // TODO: needed?
+#include <curl/curl.h>
+
 #include "imgui.h"
 #include "backends/imgui_impl_opengl3.h"
 #include "backends/imgui_impl_sdl2.h"
@@ -9,6 +14,34 @@
 #endif
 // #include <SDL_opengl.h>
 #include "glad/glad.h" // Include GLAD
+
+
+
+// Transmission for "Anwesenheit"
+bool test_connection(const char* url) {
+    CURL* curl = curl_easy_init();
+    if (curl) {
+        CURLcode res;
+
+        curl_easy_setopt(curl, CURLOPT_URL, url);
+        curl_easy_setopt(curl, CURLOPT_NOBODY, 1L);
+        res = curl_easy_perform(curl);
+
+        if (res == CURLE_OK) {
+            long response_code;
+            curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &response_code);
+            
+            if (response_code >= 200 && response_code < 300) {
+                curl_easy_cleanup(curl);
+                return true;
+            }
+        }
+
+        curl_easy_cleanup(curl);
+    }
+
+    return false;
+}
 
 
 int main() {
@@ -119,20 +152,20 @@ int main() {
             float spacing = ImGui::GetStyle().ItemInnerSpacing.x;
             ImGui::PushButtonRepeat(true);
             
-            ImGui::TextWrapped("Verbleibende Zeit \nmit Anwesenheit:"); 
-            ImGui::SameLine(0.0f, spacing);  // TODO: finetune layout
+            ImGui::TextWrapped("Verbleib. Zeit \nmit Anwesenheit:"); 
 
+            ImGui::SameLine(0.0f, spacing);  // TODO: finetune layout
             if (ImGui::ArrowButton("##left", ImGuiDir_Down)) { 
                 if (counter > 0) { // this is just the counter, not the remaining time
                     counter--; 
                 }
                 // TODO: "leave room" call here if counter == 0
             }
-            ImGui::SameLine(0.0f, spacing);
 
+            ImGui::SameLine(0.0f, spacing);
             ImGui::TextWrapped(" %d h ", counter);  // TODO: finetune layout
-            ImGui::SameLine(0.0f, spacing);
 
+            ImGui::SameLine(250.0f, spacing);    // TODO: finetune layout
             if (ImGui::ArrowButton("##right", ImGuiDir_Up)) { 
                 if (counter < 24) {
                     counter++; 
@@ -176,10 +209,21 @@ int main() {
 
             ImGui::Spacing();
             ImGui::TextWrapped("Uptime: 1d 2h 3m 4s");
+            ImGui::Spacing();
+            if (ImGui::Button("Verbindungstest", ImVec2(160,0))) { 
+                if (test_connection("https://wikipedia.org") == true) {
+                    ImGui::Spacing();
+                    ImGui::TextWrapped("online!");
+                    //
+                } else {
+                    ImGui::Spacing();
+                    ImGui::TextWrapped("noch nicht online");
+                }
+             }
             ImGui::Separator();
 
             ImGui::Spacing();
-            if (ImGui::Button("OK", ImVec2(120, 0))) { ImGui::CloseCurrentPopup(); }
+            if (ImGui::Button("Zurück", ImVec2(120, 0))) { ImGui::CloseCurrentPopup(); }
             ImGui::EndPopup();
         }
 
@@ -215,8 +259,10 @@ int main() {
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
         SDL_GL_SwapWindow(window);
+
     }
 
+    
     // Cleanup
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplSDL2_Shutdown();
