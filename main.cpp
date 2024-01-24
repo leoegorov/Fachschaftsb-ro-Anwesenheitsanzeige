@@ -55,6 +55,16 @@ int main() {
     // variables for app
     bool transmit_duration = false;
 
+    // style
+    ImGuiStyle& style = ImGui::GetStyle();
+    style.WindowPadding = ImVec2(10, 10);
+    style.FramePadding = ImVec2(4, 8);
+    style.ItemSpacing = ImVec2(8, 8);
+    style.ItemInnerSpacing = ImVec2(8, 14);
+    style.FrameRounding = 3.0f;
+    style.ScrollbarSize = 20.0f;
+
+
     // Main loop
     bool done = false;
     while (!done) {
@@ -108,9 +118,15 @@ int main() {
             float spacing = ImGui::GetStyle().ItemInnerSpacing.x;
             ImGui::PushButtonRepeat(true);
             if (ImGui::ArrowButton("##left", ImGuiDir_Down)) { counter--; }
+
+            ImGui::SameLine(0.0f, spacing);
+            ImGui::TextWrapped("Verbleibende Zeit \nmit Anwesenheit:"); 
+            ImGui::SameLine(0.0f, spacing + 10.0f);
+            ImGui::TextWrapped("3 Stunden "); ImGui::NextColumn();  // TODO
+
             float buttonWidth = 40.0f;
             float availableWidth = ImGui::GetContentRegionAvail().x;
-            float offset = availableWidth - buttonWidth + 25.0f;
+            float offset = availableWidth - buttonWidth + 20.0f;
             offset = offset > 0 ? offset : 0;
             ImGui::SameLine(offset);
             if (ImGui::ArrowButton("##right", ImGuiDir_Up)) { counter++; }
