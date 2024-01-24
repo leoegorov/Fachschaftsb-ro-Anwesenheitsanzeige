@@ -95,7 +95,7 @@ int main() {
 
         if (ImGui::CollapsingHeader("Anwesenheit", ImGuiTreeNodeFlags_DefaultOpen))
         {
-            ImGui::TextWrapped("Einstellen, wie lange noch der Status \"Büro aktuell "
+            ImGui::TextWrapped("Bestimme, wie lange noch der Status \"Büro aktuell "
                 "besetzt\" auf der GAF-Webseite öffentlich angezeigt werden soll.");
             ImGui::Spacing();
 
@@ -122,13 +122,22 @@ int main() {
             ImGui::TextWrapped("Verbleibende Zeit \nmit Anwesenheit:"); 
             ImGui::SameLine(0.0f, spacing);  // TODO: finetune layout
 
-            if (ImGui::ArrowButton("##left", ImGuiDir_Down)) { counter--; }
+            if (ImGui::ArrowButton("##left", ImGuiDir_Down)) { 
+                if (counter > 0) { // this is just the counter, not the remaining time
+                    counter--; 
+                }
+                // TODO: "leave room" call here if counter == 0
+            }
             ImGui::SameLine(0.0f, spacing);
 
             ImGui::TextWrapped(" %d h ", counter);  // TODO: finetune layout
             ImGui::SameLine(0.0f, spacing);
 
-            if (ImGui::ArrowButton("##right", ImGuiDir_Up)) { counter++; }
+            if (ImGui::ArrowButton("##right", ImGuiDir_Up)) { 
+                if (counter < 24) {
+                    counter++; 
+                }
+            }
 
             ImGui::PopButtonRepeat();
             ImGui::Spacing();
