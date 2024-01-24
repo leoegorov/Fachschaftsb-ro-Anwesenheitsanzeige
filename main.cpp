@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <iostream>
 #include <fcntl.h>     // TODO: needed?
 #include <sys/stat.h>  // TODO: needed?
 #include <curl/curl.h>
@@ -16,9 +17,29 @@
 #include "glad/glad.h" // Include GLAD
 
 
+int http_response_code = 0; 
 
 // Transmission for "Anwesenheit"
-bool test_connection(const char* url) {
+// void test_connection(const char* url, int* response_code) {
+//     CURL* curl = curl_easy_init();
+//     if (curl) {
+//         CURLcode res;
+
+//         curl_easy_setopt(curl, CURLOPT_URL, url);
+//         curl_easy_setopt(curl, CURLOPT_NOBODY, 1L);
+//         res = curl_easy_perform(curl);
+
+//         if (res == CURLE_OK) {
+//             long response_code;
+//             curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, response_code);
+//             curl_easy_cleanup(curl);
+//         }
+
+//         curl_easy_cleanup(curl);
+//     }
+// }
+
+void test_connection(const char* url, int* response_code) {
     CURL* curl = curl_easy_init();
     if (curl) {
         CURLcode res;
@@ -28,19 +49,13 @@ bool test_connection(const char* url) {
         res = curl_easy_perform(curl);
 
         if (res == CURLE_OK) {
-            long response_code;
-            curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &response_code);
-            
-            if (response_code >= 200 && response_code < 300) {
-                curl_easy_cleanup(curl);
-                return true;
-            }
+            long temp_response_code;
+            curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &temp_response_code);
+            *response_code = static_cast<int>(temp_response_code);
         }
 
         curl_easy_cleanup(curl);
     }
-
-    return false;
 }
 
 
@@ -113,6 +128,7 @@ int main() {
 
         // imgui helper functions
         // ...
+        // int response_code = 0;  // 0 hides the test result
 
         // Start the Dear ImGui frame
         ImGui_ImplOpenGL3_NewFrame();
@@ -211,15 +227,17 @@ int main() {
             ImGui::TextWrapped("Uptime: 1d 2h 3m 4s");
             ImGui::Spacing();
             if (ImGui::Button("Verbindungstest", ImVec2(160,0))) { 
-                if (test_connection("https://wikipedia.org") == true) {
-                    ImGui::Spacing();
-                    ImGui::TextWrapped("online!");
-                    //
-                } else {
-                    ImGui::Spacing();
-                    ImGui::TextWrapped("noch nicht online");
+                    test_connection("https://wikipedia.org", &http_response_code);
+            }
+            if (http_response_code > 0) {
+                ImGui::TextWrapped("HTTP Response from \nwikipedia.org:  %d", http_response_code);
+                ImGui::Spacing();
+                if (ImGui::Button("Cache leeren", ImVec2(160, 0))) {
+                    http_response_code = 0;
                 }
-             }
+            }
+            // std::cout << "HTTP response from wikipedia:  " << http_response_code;
+            ImGui::Spacing();
             ImGui::Separator();
 
             ImGui::Spacing();
