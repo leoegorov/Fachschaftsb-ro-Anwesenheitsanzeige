@@ -154,10 +154,12 @@ int main() {
         {
             ImGui::Spacing();
             if (ImGui::Button("Statistiken")) {
+                // ImGui::SetNextWindowBgAlpha(1.0f);
                 ImGui::OpenPopup("Statistiken");
             }
             ImGui::SameLine(0.0f, 25.0f);
             if (ImGui::Button("Energieoptionen")) {
+                // ImGui::SetNextWindowBgAlpha(1.0f);
                 ImGui::OpenPopup("Energieoptionen");
                 // Always center this window when appearing
                 // ImVec2 center = ImGui::GetMainViewport()->GetCenter();
@@ -167,6 +169,7 @@ int main() {
         }
 
         // additional (modal) windows
+        ImGui::SetNextWindowBgAlpha(1.0f);
         if (ImGui::BeginPopupModal("Statistiken", NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize)) {
             ImGui::SetWindowPos(ImVec2(0, 0), ImGuiCond_Once);  // Make this window full screen  // TODO: remove once
             ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y), ImGuiCond_Once);  // TODO: remove once
@@ -180,6 +183,7 @@ int main() {
             ImGui::EndPopup();
         }
 
+        ImGui::SetNextWindowBgAlpha(1.0f);
         if (ImGui::BeginPopupModal("Energieoptionen", NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove  | ImGuiWindowFlags_NoResize)) {
             ImGui::SetWindowPos(ImVec2(0, 0), ImGuiCond_Once);  // Make this window full screen  // TODO: remove once
             ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y), ImGuiCond_Once);  // TODO: remove once
