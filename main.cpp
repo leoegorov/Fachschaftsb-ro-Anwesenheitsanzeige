@@ -3,7 +3,7 @@
 #include <fcntl.h>     // TODO: needed?
 #include <sys/stat.h>  // TODO: needed?
 #include <curl/curl.h>
-
+#include <thread>
 #ifdef __UNIX__
     #include <fstream>
     #include <string>
@@ -13,7 +13,7 @@
     #include <ctime>
 #endif
 
-#include "imgui.h"
+#include "imgui.h"  // ui
 #include "backends/imgui_impl_opengl3.h"
 #include "backends/imgui_impl_sdl2.h"
 #ifdef __APPLE__
@@ -24,9 +24,13 @@
 #endif
 // #include <SDL_opengl.h>
 #include "glad/glad.h" // Include GLAD
+#include "timer.h"
 
 
 int http_response_code = 0; 
+
+std::thread timerThread;
+int secondsRemaining;
 
 #ifdef __UNIX__
 uint64_t getSystemUptime() {
@@ -56,7 +60,8 @@ std::string formatUptime(uint64_t seconds) {
     uint64_t minutes = (seconds % 3600) / 60;
     uint64_t secs = seconds % 60;
     char buffer[80];
-    sprintf(buffer, "Uptime: %llu d %llu h %llu m %llu s", days, hours, minutes, secs);
+    // sprintf(buffer, "Uptime: %llu d %llu h %llu m %llu s", days, hours, minutes, secs);
+    snprintf(buffer, sizeof(buffer), "Uptime: %llu d %llu h %llu m %llu s", days, hours, minutes, secs);
     return std::string(buffer);
 }
 
@@ -200,6 +205,14 @@ int main() {
             if (ImGui::ArrowButton("##right", ImGuiDir_Up)) { 
                 if (counter < 24) {
                     counter++; 
+                    // test: start timer
+                    // Start the timer in a separate thread
+                    // If a timer thread is already running, join it first
+                    if (timerThread.joinable()) {
+                        timerThread.join();
+                    }
+                    // Start a new timer thread
+                    timerThread = std::thread(hourlyTimer, myHourlyFunction, std::ref(secondsRemaining));
                 }
             }
 
@@ -234,7 +247,7 @@ int main() {
 
         // additional (modal) windows
         // stats
-        ImGui::SetNextWindowBgAlpha(1.0f);
+        ImGui::SetNextWindowBgAlpha(1.0f);  // TODO: remove white edge
         if (ImGui::BeginPopupModal("Statistiken", NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize)) {
             ImGui::SetWindowPos(ImVec2(0, 0), ImGuiCond_Once);  // Make this window full screen  // TODO: remove once
             ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y), ImGuiCond_Once);  // TODO: remove once
@@ -264,7 +277,7 @@ int main() {
         }
 
         // energy options
-        ImGui::SetNextWindowBgAlpha(1.0f);
+        ImGui::SetNextWindowBgAlpha(1.0f);  // TODO: remove white edge
         if (ImGui::BeginPopupModal("Energieoptionen", NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove  | ImGuiWindowFlags_NoResize)) {
             ImGui::SetWindowPos(ImVec2(0, 0), ImGuiCond_Once);  // Make this window full screen  // TODO: remove once
             ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y), ImGuiCond_Once);  // TODO: remove once
@@ -301,6 +314,10 @@ int main() {
 
     
     // Cleanup
+    if (timerThread.joinable()) {
+        timerThread.join();  // Join the timer thread when your program is about to exit
+    }  // TODO: improve
+
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplSDL2_Shutdown();
     ImGui::DestroyContext();
