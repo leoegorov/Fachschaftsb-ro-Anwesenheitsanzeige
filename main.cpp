@@ -147,7 +147,7 @@ int main() {
             if (ImGui::Button("Statistiken")) {
                 ImGui::OpenPopup("Statistiken");
             }
-            ImGui::SameLine();
+            ImGui::SameLine(0.0f, 25.0f);
             if (ImGui::Button("Energieoptionen")) {
                 ImGui::OpenPopup("Energieoptionen");
                 // Always center this window when appearing
@@ -174,21 +174,19 @@ int main() {
         if (ImGui::BeginPopupModal("Energieoptionen", NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove  | ImGuiWindowFlags_NoResize)) {
             ImGui::SetWindowPos(ImVec2(0, 0), ImGuiCond_Once);  // Make this window full screen  // TODO: remove once
             ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y), ImGuiCond_Once);  // TODO: remove once
-            ImGui::TextWrapped("All those beautiful files will be deleted.\nThis operation cannot be undone!");
+
+            ImGui::Spacing();
+            ImGui::TextWrapped("Du sollst nicht das Gerät ausschalten.");
+            ImGui::Spacing();
+
             ImGui::Separator();
 
-            //static int unused_i = 0;
-            //ImGui::Combo("Combo", &unused_i, "Delete\0Delete harder\0");
-
-            static bool dont_ask_me_next_time = false;
-            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0, 0));
-            ImGui::Checkbox("Don't ask me next time", &dont_ask_me_next_time);
-            ImGui::PopStyleVar();
-
-            if (ImGui::Button("OK", ImVec2(120, 0))) { ImGui::CloseCurrentPopup(); }
-            ImGui::SetItemDefaultFocus();
-            ImGui::SameLine();
-            if (ImGui::Button("Cancel", ImVec2(120, 0))) { ImGui::CloseCurrentPopup(); }
+            ImGui::Spacing();
+            float availableWidth = ImGui::GetContentRegionAvail().x;
+            if (ImGui::Button("Zurück", ImVec2(availableWidth, 80))) { ImGui::CloseCurrentPopup(); }
+            if (ImGui::Button("Bildschirm dimmen", ImVec2(availableWidth, 80))) { ImGui::CloseCurrentPopup(); }
+            if (ImGui::Button("Neustart", ImVec2(availableWidth, 80))) { ImGui::CloseCurrentPopup(); }
+            if (ImGui::Button("Ausschalten", ImVec2(availableWidth, 80))) { ImGui::CloseCurrentPopup(); }
             ImGui::EndPopup();
         }
 
