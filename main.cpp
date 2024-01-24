@@ -57,10 +57,11 @@ int main() {
 
     // style
     ImGuiStyle& style = ImGui::GetStyle();
+    style.WindowTitleAlign = ImVec2(0.03f, 0.5f);
     style.WindowPadding = ImVec2(10, 10);
     style.FramePadding = ImVec2(4, 8);
     style.ItemSpacing = ImVec2(8, 8);
-    style.ItemInnerSpacing = ImVec2(8, 14);
+    style.ItemInnerSpacing = ImVec2(6, 14);  // TODO: finetune layout
     style.FrameRounding = 3.0f;
     style.ScrollbarSize = 20.0f;
 
@@ -87,58 +88,108 @@ int main() {
 
         // Here goes the ImGui code to create GUI elements
 
-        ImGui::Begin("B 038", NULL, ImGuiWindowFlags_NoCollapse); // non collapsible
-
-        // Make thie window full screen  // TODO: production
-        ImGui::SetWindowPos(ImVec2(0, 0));
-        ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y));
+        ImGui::Begin("B 038", NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove  | ImGuiWindowFlags_NoResize); // non collapsible, non movable
+        ImGui::SetWindowPos(ImVec2(0, 0), ImGuiCond_Once);  // Make this window full screen  // TODO: remove once
+        ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y), ImGuiCond_Once);  // TODO: remove once
+        ImGui::SetWindowFontScale(1.3f);  // TODO: finetune layout
 
         if (ImGui::CollapsingHeader("Anwesenheit", ImGuiTreeNodeFlags_DefaultOpen))
         {
             ImGui::TextWrapped("Einstellen, wie lange noch der Status \"Büro aktuell "
                 "besetzt\" auf der GAF-Webseite öffentlich angezeigt werden soll.");
-            // ImGui::Separator();
+            ImGui::Spacing();
+
+            ImGui::Separator();
 
             // status
-            ImGui::Separator();
+            ImGui::Spacing();
             ImGui::Columns(2, "table1", false); // 4-ways, with border
-            ImGui::TextWrapped("Live-Status"); ImGui::NextColumn();
-            ImGui::TextWrapped("🔴 🟢 ⚫️ 🟡 Büro [noch 3 Stunden] [un]besetzt"); ImGui::NextColumn();  // TODO
-            ImGui::TextWrapped("Verbleibende Zeit mit Anwesenheit"); ImGui::NextColumn();
-            ImGui::TextWrapped("3 Stunden "); ImGui::NextColumn();  // TODO
+            ImGui::TextWrapped("Live-Status:"); ImGui::NextColumn();
+            ImGui::TextWrapped("🔴 🟢 ⚫️ 🟡 Büro [aktuell | noch 3 Stunden] [un]besetzt"); ImGui::NextColumn();  // TODO
             ImGui::Columns(1);
+            ImGui::Spacing();
+
             ImGui::Separator();
 
             ImGui::Spacing();
 
-            ImGui::Separator();
             // Buttons
             ImVec2 button_sz(40, 40);  // TODO
             static int counter = 0;
             float spacing = ImGui::GetStyle().ItemInnerSpacing.x;
             ImGui::PushButtonRepeat(true);
-            if (ImGui::ArrowButton("##left", ImGuiDir_Down)) { counter--; }
-
-            ImGui::SameLine(0.0f, spacing);
+            
             ImGui::TextWrapped("Verbleibende Zeit \nmit Anwesenheit:"); 
-            ImGui::SameLine(0.0f, spacing + 10.0f);
-            ImGui::TextWrapped("3 Stunden "); ImGui::NextColumn();  // TODO
+            ImGui::SameLine(0.0f, spacing);  // TODO: finetune layout
 
-            float buttonWidth = 40.0f;
-            float availableWidth = ImGui::GetContentRegionAvail().x;
-            float offset = availableWidth - buttonWidth + 20.0f;
-            offset = offset > 0 ? offset : 0;
-            ImGui::SameLine(offset);
+            if (ImGui::ArrowButton("##left", ImGuiDir_Down)) { counter--; }
+            ImGui::SameLine(0.0f, spacing);
+
+            ImGui::TextWrapped(" %d h ", counter);  // TODO: finetune layout
+            ImGui::SameLine(0.0f, spacing);
+
             if (ImGui::ArrowButton("##right", ImGuiDir_Up)) { counter++; }
 
             ImGui::PopButtonRepeat();
-            ImGui::Separator();
-
             ImGui::Spacing();
 
             ImGui::Separator();
-            ImGui::Checkbox("Verbleibende Zeit übertragen", &transmit_duration);
+
+            ImGui::Spacing();
+            ImGui::Checkbox(" Prognose anzeigen", &transmit_duration);
+            ImGui::Spacing();
+            ImGui::Spacing();
+        }
+
+        if (ImGui::CollapsingHeader("System"))
+        {
+            ImGui::Spacing();
+            if (ImGui::Button("Statistiken")) {
+                ImGui::OpenPopup("Statistiken");
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Energieoptionen")) {
+                ImGui::OpenPopup("Energieoptionen");
+                // Always center this window when appearing
+                // ImVec2 center = ImGui::GetMainViewport()->GetCenter();
+                // ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+            }
+            ImGui::Spacing();
+        }
+
+        // additional (modal) windows
+        if (ImGui::BeginPopupModal("Statistiken", NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize)) {
+            ImGui::SetWindowPos(ImVec2(0, 0), ImGuiCond_Once);  // Make this window full screen  // TODO: remove once
+            ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y), ImGuiCond_Once);  // TODO: remove once
+
+            ImGui::Spacing();
+            ImGui::TextWrapped("Uptime: 1d 2h 3m 4s");
             ImGui::Separator();
+
+            ImGui::Spacing();
+            if (ImGui::Button("OK", ImVec2(120, 0))) { ImGui::CloseCurrentPopup(); }
+            ImGui::EndPopup();
+        }
+
+        if (ImGui::BeginPopupModal("Energieoptionen", NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove  | ImGuiWindowFlags_NoResize)) {
+            ImGui::SetWindowPos(ImVec2(0, 0), ImGuiCond_Once);  // Make this window full screen  // TODO: remove once
+            ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y), ImGuiCond_Once);  // TODO: remove once
+            ImGui::TextWrapped("All those beautiful files will be deleted.\nThis operation cannot be undone!");
+            ImGui::Separator();
+
+            //static int unused_i = 0;
+            //ImGui::Combo("Combo", &unused_i, "Delete\0Delete harder\0");
+
+            static bool dont_ask_me_next_time = false;
+            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0, 0));
+            ImGui::Checkbox("Don't ask me next time", &dont_ask_me_next_time);
+            ImGui::PopStyleVar();
+
+            if (ImGui::Button("OK", ImVec2(120, 0))) { ImGui::CloseCurrentPopup(); }
+            ImGui::SetItemDefaultFocus();
+            ImGui::SameLine();
+            if (ImGui::Button("Cancel", ImVec2(120, 0))) { ImGui::CloseCurrentPopup(); }
+            ImGui::EndPopup();
         }
 
         ImGui::End();
