@@ -4,6 +4,15 @@
 #include <sys/stat.h>  // TODO: needed?
 #include <curl/curl.h>
 
+#ifdef __UNIX__
+    #include <fstream>
+    #include <string>
+#endif
+#ifdef __APPLE__
+    #include <sys/sysctl.h>
+    #include <ctime>
+#endif
+
 #include "imgui.h"
 #include "backends/imgui_impl_opengl3.h"
 #include "backends/imgui_impl_sdl2.h"
@@ -19,25 +28,37 @@
 
 int http_response_code = 0; 
 
-// Transmission for "Anwesenheit"
-// void test_connection(const char* url, int* response_code) {
-//     CURL* curl = curl_easy_init();
-//     if (curl) {
-//         CURLcode res;
+#ifdef __UNIX__
+uint64_t getSystemUptime() {
+    std::ifstream uptime_file("/proc/uptime");
+    double uptime_seconds;
+    uptime_file >> uptime_seconds;
+    return static_cast<uint64_t>(uptime_seconds);
+}
+#endif
+#ifdef __APPLE__
+uint64_t getSystemUptime() {
+    struct timeval boottime;
+    int mib[2] = {CTL_KERN, KERN_BOOTTIME};
+    size_t size = sizeof(boottime);
 
-//         curl_easy_setopt(curl, CURLOPT_URL, url);
-//         curl_easy_setopt(curl, CURLOPT_NOBODY, 1L);
-//         res = curl_easy_perform(curl);
+    if (sysctl(mib, 2, &boottime, &size, NULL, 0) != -1) {
+        time_t bsec = boottime.tv_sec, csec = time(NULL);
+        return static_cast<uint64_t>(difftime(csec, bsec));
+    }
+    return 0;
+}
+#endif
 
-//         if (res == CURLE_OK) {
-//             long response_code;
-//             curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, response_code);
-//             curl_easy_cleanup(curl);
-//         }
-
-//         curl_easy_cleanup(curl);
-//     }
-// }
+std::string formatUptime(uint64_t seconds) {
+    uint64_t days = seconds / 86400;
+    uint64_t hours = (seconds % 86400) / 3600;
+    uint64_t minutes = (seconds % 3600) / 60;
+    uint64_t secs = seconds % 60;
+    char buffer[80];
+    sprintf(buffer, "Uptime: %llu d %llu h %llu m %llu s", days, hours, minutes, secs);
+    return std::string(buffer);
+}
 
 void test_connection(const char* url, int* response_code) {
     CURL* curl = curl_easy_init();
@@ -57,7 +78,6 @@ void test_connection(const char* url, int* response_code) {
         curl_easy_cleanup(curl);
     }
 }
-
 
 int main() {
     // Initialize SDL
@@ -113,7 +133,6 @@ int main() {
     style.FrameRounding = 3.0f;
     style.ScrollbarSize = 20.0f;
 
-
     // Main loop
     bool done = false;
     while (!done) {
@@ -125,10 +144,6 @@ int main() {
             if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_CLOSE && event.window.windowID == SDL_GetWindowID(window))
                 done = true;
         }
-
-        // imgui helper functions
-        // ...
-        // int response_code = 0;  // 0 hides the test result
 
         // Start the Dear ImGui frame
         ImGui_ImplOpenGL3_NewFrame();
@@ -218,13 +233,16 @@ int main() {
         }
 
         // additional (modal) windows
+        // stats
         ImGui::SetNextWindowBgAlpha(1.0f);
         if (ImGui::BeginPopupModal("Statistiken", NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize)) {
             ImGui::SetWindowPos(ImVec2(0, 0), ImGuiCond_Once);  // Make this window full screen  // TODO: remove once
             ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y), ImGuiCond_Once);  // TODO: remove once
 
             ImGui::Spacing();
-            ImGui::TextWrapped("Uptime: 1d 2h 3m 4s");
+            uint64_t uptime = getSystemUptime();
+            std::string uptimeStr = formatUptime(uptime);
+            ImGui::Text("%s", uptimeStr.c_str());
             ImGui::Spacing();
             if (ImGui::Button("Verbindungstest", ImVec2(160,0))) { 
                     test_connection("https://wikipedia.org", &http_response_code);
@@ -245,6 +263,7 @@ int main() {
             ImGui::EndPopup();
         }
 
+        // energy options
         ImGui::SetNextWindowBgAlpha(1.0f);
         if (ImGui::BeginPopupModal("Energieoptionen", NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove  | ImGuiWindowFlags_NoResize)) {
             ImGui::SetWindowPos(ImVec2(0, 0), ImGuiCond_Once);  // Make this window full screen  // TODO: remove once
