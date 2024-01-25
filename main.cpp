@@ -30,7 +30,7 @@
 int http_response_code = 0; 
 
 std::thread timerThread;
-int secondsRemaining;
+int secondsRemaining = 0;
 
 #ifdef __UNIX__
 uint64_t getSystemUptime() {
@@ -154,7 +154,12 @@ int main() {
         while (SDL_PollEvent(&event)) {
             ImGui_ImplSDL2_ProcessEvent(&event);
             if (event.type == SDL_QUIT) {
-                timer_end();
+                std::cout << "Stopping any active countdowns" << std::endl;
+                timer_active = false;
+                if (timerThread.joinable()) {
+                    timerThread.join();
+                }
+                std::cout << "Quitting" << std::endl;
                 done = true;
             }
             if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_CLOSE && event.window.windowID == SDL_GetWindowID(window))
@@ -330,11 +335,7 @@ int main() {
 
     }
 
-    
-    // Cleanup
-    if (timerThread.joinable()) {
-        timerThread.join();  // Join the timer thread when your program is about to exit
-    }  // TODO: improve
+    // Cleanup imgui
 
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplSDL2_Shutdown();
