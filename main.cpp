@@ -218,11 +218,13 @@ int main() {
                     counter++; 
                     // test: start timer
                     // Start the timer in a separate thread
-                    // If a timer thread is already running, join it first
+                    // If a timer thread is already running, make it end it first
                     if (timerThread.joinable()) {
+                        timer_active = false;
                         timerThread.join();
                     }
                     // Start a new timer thread
+                    secondsRemaining += 10;
                     timerThread = std::thread(hourlyTimer, timer_end, std::ref(secondsRemaining));
                 }
             }

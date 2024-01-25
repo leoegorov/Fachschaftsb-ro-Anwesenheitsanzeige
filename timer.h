@@ -44,7 +44,9 @@ void hourlyTimer(const std::function<void()>& func, int& secondsRemaining) {
 // Callback function:
 void timer_end() {
     std::lock_guard<std::mutex> lock(mtx);
-    std::cout << "Time is up or application is exiting" << std::endl;
+    if (timer_active) {
+        std::cout << "Active countdown stopped" << std::endl;
+    }
     timer_active = false;
 }
 
