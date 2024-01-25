@@ -210,6 +210,18 @@ int main() {
             if (ImGui::ArrowButton("##left", ImGuiDir_Down)) { 
                 if (counter > 0) { // this is just the counter, not the remaining time
                     counter--; 
+                    // test: start timer
+                    // Start the timer in a separate thread
+                    // If a timer thread is already running, make it end it first
+                    if (timerThread.joinable()) {
+                        timer_active = false;
+                        timerThread.join();
+                    }
+                    // Start a new timer thread
+                    if (secondsRemaining > 10) {
+                        secondsRemaining -= 10;
+                    }
+                    timerThread = std::thread(hourlyTimer, timer_end, std::ref(secondsRemaining));
                 }
                 // TODO: "leave room" call here if counter == 0
             }
