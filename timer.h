@@ -6,12 +6,18 @@
 
 std::mutex mtx;  // Mutex for thread-safe output
 
+bool timer_active = false;
+
 void hourlyTimer(const std::function<void()>& func, int& secondsRemaining) {
     using namespace std::chrono;
 
-    secondsRemaining = 3600;  // 1 hour in seconds
+    // secondsRemaining = 3600;  // 1 hour in seconds
+    secondsRemaining = 10; // 10 seconds for testing
 
-    while (true) {
+    // Set the timer to active
+    timer_active = true;
+
+    while (timer_active) {
         // Sleep for 1 second
         std::this_thread::sleep_for(seconds(1));
 
@@ -36,8 +42,9 @@ void hourlyTimer(const std::function<void()>& func, int& secondsRemaining) {
 }
 
 // Callback function:
-void myHourlyFunction() {
+void timer_end() {
     std::lock_guard<std::mutex> lock(mtx);
-    std::cout << "An hour has passed." << std::endl;
+    std::cout << "Time is up" << std::endl;
+    timer_active = false;
 }
 

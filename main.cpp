@@ -65,6 +65,15 @@ std::string formatUptime(uint64_t seconds) {
     return std::string(buffer);
 }
 
+std::string format_timer(int seconds) {
+    uint64_t hours = (seconds % 86400) / 3600;
+    uint64_t minutes = (seconds % 3600) / 60;
+    uint64_t secs = seconds % 60;
+    char buffer[80];
+    snprintf(buffer, sizeof(buffer), "Verbl. Anwesenheit: %llu h %llu m %llu s", hours, minutes, secs);
+    return std::string(buffer);
+}
+
 void test_connection(const char* url, int* response_code) {
     CURL* curl = curl_easy_init();
     if (curl) {
@@ -212,7 +221,7 @@ int main() {
                         timerThread.join();
                     }
                     // Start a new timer thread
-                    timerThread = std::thread(hourlyTimer, myHourlyFunction, std::ref(secondsRemaining));
+                    timerThread = std::thread(hourlyTimer, timer_end, std::ref(secondsRemaining));
                 }
             }
 
@@ -268,6 +277,11 @@ int main() {
                 }
             }
             // std::cout << "HTTP response from wikipedia:  " << http_response_code;
+            ImGui::Spacing();
+            ImGui::Separator();
+
+            ImGui::Spacing();
+            ImGui::TextWrapped(format_timer(secondsRemaining).c_str());
             ImGui::Spacing();
             ImGui::Separator();
 
