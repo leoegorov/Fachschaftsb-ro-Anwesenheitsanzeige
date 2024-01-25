@@ -4,11 +4,16 @@
 #include <mutex>
 #include <thread>
 
+void timer_start();
+void timer_end();
+
+std::atomic<bool> is_thread_completed(true);
 std::mutex mtx;  // Mutex for thread-safe output
 
 bool timer_active = false;
+int seconds_remaining = 0;
 
-void hourlyTimer(const std::function<void()>& func, int& secondsRemaining) {
+void timer_start() {
     using namespace std::chrono;
 
     // Set the timer to active
@@ -19,14 +24,14 @@ void hourlyTimer(const std::function<void()>& func, int& secondsRemaining) {
         std::this_thread::sleep_for(seconds(1));
 
         // Update the time remaining
-        secondsRemaining--;
+        seconds_remaining--;
 
         // Output the time remaining (thread-safe)
         std::lock_guard<std::mutex> lock(mtx);
-        std::cout << "Time remaining: " << secondsRemaining << " seconds" << std::endl;
+        std::cout << "Time remaining: " << seconds_remaining << " seconds" << std::endl;
 
         // Check if countdown has finished
-        if (secondsRemaining <= 0) {
+        if (seconds_remaining <= 0) {
             // Stop the timer
             timer_active = false;
 
@@ -34,7 +39,7 @@ void hourlyTimer(const std::function<void()>& func, int& secondsRemaining) {
             std::cout << "Countdown stopped" << std::endl;
 
             // Call the function
-            func();
+            timer_end();
         }
     }
 }
@@ -42,7 +47,11 @@ void hourlyTimer(const std::function<void()>& func, int& secondsRemaining) {
 // Callback function:
 void timer_end() {
     // do something
-    std::lock_guard<std::mutex> lock(mtx);
+    // std::lock_guard<std::mutex> lock(mtx);  // Don't need, non blocking write
     std::cout << "doing funny things" << std::endl;
+
+    // Set the thread completed flag
+    is_thread_completed = true;
+    
 }
 

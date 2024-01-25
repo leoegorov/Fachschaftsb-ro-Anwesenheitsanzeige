@@ -30,7 +30,6 @@
 int http_response_code = 0; 
 
 std::thread timerThread;
-int secondsRemaining = 0;
 
 #ifdef __UNIX__
 uint64_t getSystemUptime() {
@@ -210,18 +209,18 @@ int main() {
             if (ImGui::ArrowButton("##left", ImGuiDir_Down)) { 
                 if (counter > 0) { // this is just the counter, not the remaining time
                     counter--; 
-                    // test: start timer
+                    // modify remaining time
+                    if (seconds_remaining > 10) {  // TODO seconds_remaining atomic
+                        seconds_remaining -= 10;
+                    }
                     // Start the timer in a separate thread
-                    // If a timer thread is already running, make it end it first
-                    if (timerThread.joinable()) {
-                        timer_active = false;
-                        timerThread.join();
-                    }
-                    // Start a new timer thread
-                    if (secondsRemaining > 10) {
-                        secondsRemaining -= 10;
-                    }
-                    timerThread = std::thread(hourlyTimer, timer_end, std::ref(secondsRemaining));
+                    // If a timer thread is already running, don't start a new one
+                    // if (!timerThread.joinable()) {
+                    //     // timer_active = false;
+                    //     timerThread = std::thread(timer_start);
+                    // }
+                    
+                    // 
                 }
                 // TODO: "leave room" call here if counter == 0
             }
@@ -233,16 +232,18 @@ int main() {
             if (ImGui::ArrowButton("##right", ImGuiDir_Up)) { 
                 if (counter < 24) {
                     counter++; 
-                    // test: start timer
-                    // Start the timer in a separate thread
-                    // If a timer thread is already running, make it end it first
-                    if (timerThread.joinable()) {
-                        timer_active = false;
-                        timerThread.join();
+                    // Activate timer (needed when seconds_remaining == 0)
+                    timer_active = true;
+                    seconds_remaining += 10;
+                    // Start a new timer thread if there is none running yet or 
+                    //      if the previous one has finished
+                    if (is_thread_completed) {
+                        if (timerThread.joinable()) {
+                            timerThread.detach();  // Detach the thread if it is still running
+                        }
+                        is_thread_completed = false;  // Reset the flag
+                        timerThread = std::thread(timer_start);  // Start a new timer
                     }
-                    // Start a new timer thread
-                    secondsRemaining += 10;
-                    timerThread = std::thread(hourlyTimer, timer_end, std::ref(secondsRemaining));
                 }
             }
 
@@ -302,7 +303,7 @@ int main() {
             ImGui::Separator();
 
             ImGui::Spacing();
-            ImGui::TextWrapped(format_timer(secondsRemaining).c_str());
+            ImGui::TextWrapped(format_timer(seconds_remaining).c_str());
             ImGui::Spacing();
             ImGui::Separator();
 
