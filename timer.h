@@ -1,6 +1,7 @@
 #include <chrono>
 #include <functional>
 #include <iostream>
+#include <atomic>
 #include <mutex>
 #include <thread>
 
