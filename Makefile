@@ -1,6 +1,6 @@
 OUT = anwesenheit
-C   = clang
-CC  = clang++
+C   = gcc
+CC  = g++
 # export MACOSX_DEPLOYMENT_TARGET = 10.15
 # WINCC = x86_64-w64-mingw32-g++
 
@@ -8,13 +8,14 @@ SRC_C    = $(wildcard ./*.c) ./glad/src/glad.c
 SRC_CPP  = $(wildcard ./*.cpp) $(wildcard ./imgui-1.89.9/*.cpp) \
 			$(wildcard ./imgui-1.89.9/backends/imgui_impl_opengl3.cpp ./imgui-1.89.9/backends/imgui_impl_sdl2.cpp)
 # SRC_LIN_C   = ./nativefiledialog/src/nfd_common.c ./nativefiledialog/src/nfd_gtk.c
-# SRC_LIN_CPP = $(wildcard ./src/*.cpp) ./glad/src/glad.c ./imgui-1.89.9/imgui.cpp ./imgui-1.89.9/imgui_demo.cpp ./imgui-1.89.9/imgui_draw.cpp ./imgui-1.89.9/imgui_tables.cpp ./imgui-1.89.9/imgui_widgets.cpp ./imgui-1.89.9/backends/imgui_impl_opengl3.cpp ./imgui-1.89.9/backends/imgui_impl_sdl2.cpp   -lSDL2 -ldl -lgtk-3 -lgdk-3
+SRC_LIN_C   =
+SRC_LIN_CPP = $(wildcard ./src/*.cpp) ./glad/src/glad.c ./imgui-1.89.9/imgui.cpp ./imgui-1.89.9/imgui_demo.cpp ./imgui-1.89.9/imgui_draw.cpp ./imgui-1.89.9/imgui_tables.cpp ./imgui-1.89.9/imgui_widgets.cpp ./imgui-1.89.9/backends/imgui_impl_opengl3.cpp ./imgui-1.89.9/backends/imgui_impl_sdl2.cpp   -lSDL2 -ldl -lgtk-3 -lgdk-3
 
-INCLUDE = -I ./SDL2.framework/Headers -I ./glad/include -I ./imgui-1.89.9 -I ./imgui-1.89.9/backends -I ./nativefiledialog/src -I ./nativefiledialog/src/include
+INCLUDE = -I ./SDL2.framework/Headers -I ./glad/include -I ./imgui-1.89.9 -I ./imgui-1.89.9/backends
 FRAMEWORKS = -F /Library/Frameworks -framework SDL2 -framework AppKit -framework CoreFoundation -lcurl
 RPATH = -rpath @executable_path/../Frameworks
 IFR = $(INCLUDE) $(FRAMEWORKS) $(RPATH)
-# INCLUDEADDLINUX = -I /usr/portage/media-libs/libsdl2/files -I ./glad/include -I ./imgui-1.89.9 -I ./imgui-1.89.9/backends -I/usr/include/gtk-3.0 -I/usr/include/pango-1.0 -I/usr/include/glib-2.0 -I/usr/lib64/glib-2.0/include -I/usr/lib64/libffi/include -I/usr/include/fribidi -I/usr/include/cairo -I/usr/include/pixman-1 -I/usr/include/freetype2 -I/usr/include/uuid -I/usr/include/libpng16 -I/usr/include/harfbuzz -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/gio-unix-2.0 -I/usr/include/atk-1.0 -I/usr/include/at-spi2-atk/2.0 -I/usr/include/dbus-1.0 -I/usr/lib64/dbus-1.0/include -I/usr/include/at-spi-2.0 -pthread -lgtk-3 -lgdk-3 -lpangocairo-1.0 -lpango-1.0 -latk-1.0 -lcairo-gobject -lcairo -lgdk_pixbuf-2.0 -lgio-2.0 -lgobject-2.0 -lglib-2.0
+INCLUDEADDLINUX = -I /usr/portage/media-libs/libsdl2/files -I ./glad/include -I ./imgui-1.89.9 -I ./imgui-1.89.9/backends -I/usr/include/gtk-3.0 -I/usr/include/pango-1.0 -I/usr/include/glib-2.0 -I/usr/lib64/glib-2.0/include -I/usr/lib64/libffi/include -I/usr/include/fribidi -I/usr/include/cairo -I/usr/include/pixman-1 -I/usr/include/freetype2 -I/usr/include/uuid -I/usr/include/libpng16 -I/usr/include/harfbuzz -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/gio-unix-2.0 -I/usr/include/atk-1.0 -I/usr/include/at-spi2-atk/2.0 -I/usr/include/dbus-1.0 -I/usr/lib64/dbus-1.0/include -I/usr/include/at-spi-2.0 -pthread -lgtk-3 -lgdk-3 -lpangocairo-1.0 -lpango-1.0 -latk-1.0 -lcairo-gobject -lcairo -lgdk_pixbuf-2.0 -lgio-2.0 -lgobject-2.0 -lglib-2.0
 SDL = ./SDL2.framework
 # MINGW_PATH = /usr/local/x86_64-w64-mingw32
 # MINGW_INCLUDE = $(MINGW_PATH)/include
@@ -24,12 +25,12 @@ MACOSARMOBJ = $(SRC_C:.c=.macosarm.o) $(SRC_CPP:.cpp=.macosarm.o) $(SRC_OBJC:.m=
 # MACOSX64OBJ = $(SRC_C:.c=.macosx64.o) $(SRC_CPP:.cpp=.macosx64.o) $(SRC_OBJC:.m=.macosx64.o)
 # WINX64OBJ   = $(SRC_C:.c=.win64.o) $(SRC_CPP:.cpp=.win64.o) $(SRC_WIN_CPP:.cpp=.win64.o)
 # LINX64OBJ   = $(SRC_LIN_C:.c=.linx64.o)
-OBJ 		= $(MACOSARMOBJ)
+OBJ 		= $(MACOSARMOBJ) 		# $(LINX64OBJ)
 # OBJ         = $(MACOSARMOBJ) $(MACOSX64OBJ) $(WINX64OBJ) $(LINX64OBJ)
 
 
 .PHONY: run_macos_arm all clean
-all: run_macos_arm
+all: run_linux
 
 %.macosarm.o: %.c
 	$(C) $(IFR) -c $< -o $@ -g
@@ -95,14 +96,14 @@ run_macos_arm: bundle_macos_arm
 # 	zip -r "./bin/$(OUT)-win.zip" "./bin/$(OUT)-win"
 # # -l SDL2_image
 
-# %.linx64.o: %.c
-# 	$(C) $(INCLUDE) $(INCLUDEADDLINUX) -c $< -o $@ -v
-# bin_linux_x64: $(LINX64OBJ)
-# 	$(CC) -std=c++17 $(SRC_LIN_CPP) $(LINX64OBJ) -o $(OUT) -ldl $(INCLUDE) $(INCLUDEADDLINUX) -v
-# debug_linux_x64: $(LINX64OBJ)
-# 	$(CC) -std=c++17 $(SRC_LIN_CPP) $(LINX64OBJ) -o $(OUT) -ldl $(INCLUDE) $(INCLUDEADDLINUX) -v -g -O0
-# run_linux_x64: bin_linux_x64
-# 	./$(OUT)
+%.linx64.o: %.c
+	$(C) $(INCLUDE) $(INCLUDEADDLINUX) -c $< -o $@ -v
+bin_linux: $(LINX64OBJ)
+	$(CC) -std=c++17 $(SRC_LIN_CPP) $(LINX64OBJ) -o $(OUT) -ldl $(INCLUDE) $(INCLUDEADDLINUX) -v
+debug_linux: $(LINX64OBJ)
+	$(CC) -std=c++17 $(SRC_LIN_CPP) $(LINX64OBJ) -o $(OUT) -ldl $(INCLUDE) $(INCLUDEADDLINUX) -v -g -O0
+run_linux: bin_linux
+	./$(OUT)
 
 clean:
 	rm -f $(OBJ) $(OUT)
