@@ -14,7 +14,7 @@ SRC_CPP  = $(wildcard ./*.cpp) $(wildcard ./imgui-1.89.9/*.cpp) \
 # SRC_LIN_C   = ./nativefiledialog/src/nfd_common.c ./nativefiledialog/src/nfd_gtk.c
 # SRC_LIN_CPP = $(wildcard ./src/*.cpp) ./glad/src/glad.c ./imgui-1.89.9/imgui.cpp ./imgui-1.89.9/imgui_demo.cpp ./imgui-1.89.9/imgui_draw.cpp ./imgui-1.89.9/imgui_tables.cpp ./imgui-1.89.9/imgui_widgets.cpp ./imgui-1.89.9/backends/imgui_impl_opengl3.cpp ./imgui-1.89.9/backends/imgui_impl_sdl2.cpp   -lSDL2 -ldl -lgtk-3 -lgdk-3
 
-INCLUDE = -I ./SDL2.framework/Headers -I ./glad/include -I ./imgui-1.89.9 -I ./imgui-1.89.9/backends -I ./nativefiledialog/src -I ./nativefiledialog/src/include
+INCLUDE = -I ./SDL2.framework/Headers -I ./glad/include -I ./imgui-1.89.9 -I ./imgui-1.89.9/backends -I ./stb_image.h
 FRAMEWORKS = -F /Library/Frameworks -framework SDL2 -framework AppKit -framework CoreFoundation -lcurl
 RPATH = -rpath @executable_path/../Frameworks
 IFR = $(INCLUDE) $(FRAMEWORKS) $(RPATH)

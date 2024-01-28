@@ -15,6 +15,9 @@ bool timer_active = false;
 static int hour_counter = 0;
 static int seconds_remaining = 0;
 static char* phrase_is_present = "unbesetzt";
+// static char* phrase_light_red = "🔴";  // TODO path to img
+// static char* phrase_light_green = "🟢";  // TODO path to img
+// static char* phrase_light_current = phrase_light_red;
 
 void timer_start() {
     using namespace std::chrono;
@@ -22,6 +25,7 @@ void timer_start() {
     // Set the timer to active
     timer_active = true;
     // Set phrased status
+    // phrase_light = phrase_light_green;
     phrase_is_present = "besetzt";
 
     while (timer_active) {
@@ -44,6 +48,7 @@ void timer_start() {
             // Stop the timer
             timer_active = false;
             // Set the phrased status
+            // phrase_light = phrase_light_red;
             phrase_is_present = "unbesetzt";
 
             // std::lock_guard<std::mutex> lock(mtx);

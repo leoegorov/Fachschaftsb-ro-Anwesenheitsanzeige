@@ -25,6 +25,11 @@
 #endif
 // #include <SDL_opengl.h>
 #include "glad/glad.h" // Include GLAD
+
+// #include "loadpng.h"
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
+
 #include "timer.h"
 
 
@@ -141,6 +146,50 @@ int main() {
     // variables for app
     bool transmit_duration = false;
 
+    // Font for traffic light indicator
+    // ImFont* font_normal = io.Fonts->AddFontFromFileTTF("./imgui-1.89.9/misc/fonts/ProggyClean.ttf", 13.0f);
+    // ImFont* font_emoji = io.Fonts->AddFontFromFileTTF("./imgui-1.89.9/misc/fonts/NotoColorEmoji-Regular.ttf", 13.0f);
+    // Merge fonts
+    // ImVector<ImWchar> ranges;
+    // ImFontGlyphRangesBuilder builder;
+    // builder.AddRanges(io.Fonts->GetGlyphRangesDefault()); // Add default ranges
+    // // builder.AddRanges(io.Fonts->GetGlyphRangesJapanese()); // Add more ranges if needed
+    // builder.BuildRanges(&ranges); // Build the ranges
+    // io.Fonts->AddFontFromFileTTF("./imgui-1.89.9/misc/fonts/ProggyClean.ttf", 13.0f, NULL, ranges.Data);
+    // Define a range for emoji characters (for example, the most common block)
+    // static const ImWchar icons_ranges[] = { 0x1F300, 0x1F64F, 0, }; // Emojis range
+    // // Load font with the emoji range
+    // ImFontConfig config;
+    // config.MergeMode = true; // Enable merge mode to merge with the default font
+    // io.Fonts->AddFontFromFileTTF("./imgui-1.89.9/misc/fonts/NotoColorEmoji-Regular.ttf", 13.0f, &config, icons_ranges);
+    // io.Fonts->Build();
+    // io.Fonts->AddFontFromFileTTF("./imgui-1.89.9/misc/fonts/NotoColorEmoji-Regular.ttf", 13.0f);
+    // // static ImWchar ranges[] = { 0x1, 0x1FFFF, 0 };
+    // static ImWchar ranges[] = { 0x20, 0xFFFF, 0 }; // This includes basic multilingual plane
+    // static ImFontConfig cfg;
+    // cfg.OversampleH = cfg.OversampleV = 1;
+    // cfg.MergeMode = true;
+    // // cfg.FontBuilderFlags |= ImGuiFreeTypeBuilderFlags_LoadColor;
+    // io.Fonts->AddFontFromFileTTF("./imgui-1.89.9/misc/fonts/ProggyClean.ttf", 13.0f, &cfg, ranges);
+    // io.Fonts->Build();
+
+    int circle_width, circle_height, circle_channels;
+    unsigned char* data = stbi_load("./img/circle-r.png", &circle_width, &circle_height, &circle_channels, 4); // 4 for forced RGBA
+    if(data == nullptr) {
+        // Handle error
+    }
+    GLuint circle_r;
+    glGenTextures(1, &circle_r);
+    glBindTexture(GL_TEXTURE_2D, circle_r);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+    stbi_image_free(data); // Free the image memory
+
+
+
     // style
     ImGuiStyle& style = ImGui::GetStyle();
     style.WindowTitleAlign = ImVec2(0.03f, 0.5f);
@@ -193,8 +242,14 @@ int main() {
             // status
             ImGui::Spacing();
             ImGui::Columns(2, "table1", false); // 4-ways, with border
-            ImGui::TextWrapped("Live-Status:"); ImGui::NextColumn();
+            ImGui::TextWrapped("Live-Status:"); 
+            // Q: How to use SameLine() with a little padding?
+            
+            ImGui::SameLine(0.0f, 15.0f);
             // ImGui::TextWrapped("🔴 🟢 ⚫️ 🟡 Büro [aktuell | noch 3 Stunden] [un]besetzt"); ImGui::NextColumn();  // TODO
+            // ImGui::Image((void*)phrase_light_current, ImVec2(40, 40)); ImGui::NextColumn();
+            ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
+            ImGui::NextColumn();
             ImGui::TextWrapped("Büro aktuell %s", phrase_is_present); ImGui::NextColumn();
             ImGui::Columns(1);
             ImGui::Spacing();
