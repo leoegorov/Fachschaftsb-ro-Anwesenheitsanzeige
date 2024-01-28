@@ -1,5 +1,7 @@
 .vscode/
 bin/anwesenheit.app 
+*.o
+**/*.o
 anwesenheit
 SDL2.framework 
 # imgui-1.89.9 
