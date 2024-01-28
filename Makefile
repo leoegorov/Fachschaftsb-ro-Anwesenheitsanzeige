@@ -112,6 +112,7 @@ clean:
 	rm -f $(OBJ) $(OUT)
 	rm -rf ./bin/*
 	rm -f imgui.ini
+	rm -f $(RPI_OBJ) $(RPI_OUT)
 
 ####################
 #### RPI BUILD #####
@@ -141,5 +142,5 @@ all: $(RPI_OUT)
 $(RPI_OUT): $(RPI_OBJ)
 	$(RPI_CC) -o $(RPI_OUT) $(RPI_OBJ) $(RPI_LDFLAGS)
 
-clean:
-	rm -f $(RPI_OBJ) $(RPI_OUT)
+# clean:
+# 	rm -f $(RPI_OBJ) $(RPI_OUT)
