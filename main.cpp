@@ -112,7 +112,11 @@ int main() {
         SDL_WINDOWPOS_CENTERED, 
         320, 
         480, 
+    #ifdef __APPLE__
+        SDL_WINDOW_OPENGL);
+    #else
         SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN);
+    #endif
         // SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN_DESKTOP);
     // TODO: recalibrate mouse position  (don't need with SDL_WINDOW_FULLSCREEN)
     SDL_GLContext gl_context = SDL_GL_CreateContext(window);
