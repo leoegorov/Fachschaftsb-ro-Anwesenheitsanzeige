@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <iostream>
+#include <cstdlib>
 #include <fcntl.h>     // TODO: needed?
 #include <sys/stat.h>  // TODO: needed?
 #include <curl/curl.h>
@@ -111,7 +112,7 @@ int main() {
         SDL_WINDOWPOS_CENTERED, 
         320, 
         480, 
-        SDL_WINDOW_OPENGL);  // TODO: or SDL_WINDOW_FULLSCREEN_DESKTOP ?
+        SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN);
         // SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN_DESKTOP);
     // TODO: recalibrate mouse position  (don't need with SDL_WINDOW_FULLSCREEN)
     SDL_GLContext gl_context = SDL_GL_CreateContext(window);
@@ -326,10 +327,24 @@ int main() {
 
             ImGui::Spacing();
             float availableWidth = ImGui::GetContentRegionAvail().x;
-            if (ImGui::Button("Zurück", ImVec2(availableWidth, 80))) { ImGui::CloseCurrentPopup(); }
-            if (ImGui::Button("Bildschirm dimmen", ImVec2(availableWidth, 80))) { ImGui::CloseCurrentPopup(); }
-            if (ImGui::Button("Neustart", ImVec2(availableWidth, 80))) { ImGui::CloseCurrentPopup(); }
-            if (ImGui::Button("Ausschalten", ImVec2(availableWidth, 80))) { ImGui::CloseCurrentPopup(); }
+            if (ImGui::Button("Zurück", ImVec2(availableWidth, 80))) { 
+		    ImGui::CloseCurrentPopup(); 
+	    }
+            if (ImGui::Button("Bildschirm dimmen", ImVec2(availableWidth, 80))) { 
+		    ImGui::CloseCurrentPopup(); 
+	    }
+            if (ImGui::Button("Neustart", ImVec2(availableWidth, 80))) { 
+		    ImGui::CloseCurrentPopup(); 
+		    // Call the shutdown command
+                    system("sudo shutdown -r now");
+                    return 0;
+	    }
+            if (ImGui::Button("Ausschalten", ImVec2(availableWidth, 80))) { 
+		    // ImGui::CloseCurrentPopup(); 
+                    // Call the shutdown command
+                    system("sudo shutdown now");
+                    return 0;
+	    }
             ImGui::EndPopup();
         }
 
