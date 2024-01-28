@@ -34,8 +34,8 @@
 
 
 int http_response_code = 0; 
-
 std::thread timerThread;
+bool online = false;
 
 #ifdef __UNIX__
 uint64_t getSystemUptime() {
@@ -182,29 +182,50 @@ int main() {
 }
 
     GLuint circle_r, circle_g, circle_o;
-    // glGenTextures(1, &circle_r);
-    // glGenTextures(1, &circle_g);
-    // glGenTextures(1, &circle_o);
-    // glBindTexture(GL_TEXTURE_2D, circle_r);
-    // glBindTexture(GL_TEXTURE_2D, circle_g);
-    // glBindTexture(GL_TEXTURE_2D, circle_o);
+    glGenTextures(1, &circle_r);
+    glGenTextures(1, &circle_g);
+    glGenTextures(1, &circle_o);
+    // Setup red texture
+    glBindTexture(GL_TEXTURE_2D, circle_r);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    // glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-    // Setup red texture
-    glBindTexture(GL_TEXTURE_2D, circle_r);
-    // Set texture parameters and upload data...
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_r);
-    // Setup green texture
+    // Setup red texture
     glBindTexture(GL_TEXTURE_2D, circle_g);
-    // Set texture parameters and upload data...
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_g);
     // Setup orange texture
     glBindTexture(GL_TEXTURE_2D, circle_o);
-    // Set texture parameters and upload data...
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_o);
+    // glBindTexture(GL_TEXTURE_2D, circle_r);
+    // glBindTexture(GL_TEXTURE_2D, circle_g);
+    // glBindTexture(GL_TEXTURE_2D, circle_o);
+    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    // // glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+    // // Setup red texture
+    // glBindTexture(GL_TEXTURE_2D, circle_r);
+    // // Set texture parameters and upload data...
+    // glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_r);
+    // // Setup green texture
+    // glBindTexture(GL_TEXTURE_2D, circle_g);
+    // // Set texture parameters and upload data...
+    // glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_g);
+    // // Setup orange texture
+    // glBindTexture(GL_TEXTURE_2D, circle_o);
+    // // Set texture parameters and upload data...
+    // glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_o);
 
     stbi_image_free(data_ci_r); // Free the image memory
     stbi_image_free(data_ci_g); // Free the image memory
@@ -269,7 +290,14 @@ int main() {
             ImGui::SameLine(0.0f, 15.0f);
             // ImGui::TextWrapped("🔴 🟢 ⚫️ 🟡 Büro [aktuell | noch 3 Stunden] [un]besetzt"); ImGui::NextColumn();  // TODO
             // ImGui::Image((void*)phrase_light_current, ImVec2(40, 40)); ImGui::NextColumn();
-            ImGui::Image((void*)(intptr_t)circle_o, ImVec2(16, 16));
+            // std::lock_guard<std::mutex> lock(circleMutex);
+            if (!online) {
+                ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
+            } else if (timer_active) {
+                ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
+            } else {
+                ImGui::Image((void*)(intptr_t)circle_o, ImVec2(16, 16));
+            }
             ImGui::NextColumn();
             ImGui::TextWrapped("Büro aktuell %s", phrase_is_present); ImGui::NextColumn();
             ImGui::Columns(1);
