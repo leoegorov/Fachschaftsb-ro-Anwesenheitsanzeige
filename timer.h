@@ -12,6 +12,7 @@ std::atomic<bool> is_thread_completed(true);
 std::mutex mtx;  // Mutex for thread-safe output
 
 bool timer_active = false;
+static int hour_counter = 0;
 int seconds_remaining = 0;
 
 void timer_start() {
@@ -26,6 +27,12 @@ void timer_start() {
 
         // Update the time remaining
         seconds_remaining--;
+
+        // Update the hour counter
+        if (seconds_remaining % 3600 == 1800) {
+            hour_counter--;
+            std::cout << "Hour counter reduced by one, now at " << hour_counter << std::endl;
+        }
 
         // Output the time remaining (thread-safe)
         std::lock_guard<std::mutex> lock(mtx);

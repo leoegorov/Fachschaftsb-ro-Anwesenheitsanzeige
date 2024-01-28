@@ -200,7 +200,6 @@ int main() {
 
             // Buttons
             ImVec2 button_sz(40, 40);  // TODO
-            static int counter = 0;
             float spacing = ImGui::GetStyle().ItemInnerSpacing.x;
             ImGui::PushButtonRepeat(true);
             
@@ -208,11 +207,11 @@ int main() {
 
             ImGui::SameLine(0.0f, spacing);  // TODO: finetune layout
             if (ImGui::ArrowButton("##left", ImGuiDir_Down)) { 
-                if (counter > 0) { // this is just the counter, not the remaining time
-                    counter--; 
+                if (hour_counter > 0) { // this is just the hour_counter, not the remaining time
+                    hour_counter--; 
                     // modify remaining time
-                    if (seconds_remaining > 10) {  // TODO seconds_remaining atomic
-                        seconds_remaining -= 10;
+                    if (seconds_remaining > 3600) {  // TODO seconds_remaining atomic
+                        seconds_remaining -= 3600;
                     }
                     // Start the timer in a separate thread
                     // If a timer thread is already running, don't start a new one
@@ -223,19 +222,19 @@ int main() {
                     
                     // 
                 }
-                // TODO: "leave room" call here if counter == 0
+                // TODO: "leave room" call here if hour_counter == 0
             }
 
             ImGui::SameLine(0.0f, spacing);
-            ImGui::TextWrapped(" %d h ", counter);  // TODO: finetune layout
+            ImGui::TextWrapped(" %d h ", hour_counter);  // TODO: finetune layout
 
             ImGui::SameLine(250.0f, spacing);    // TODO: finetune layout
             if (ImGui::ArrowButton("##right", ImGuiDir_Up)) { 
-                if (counter < 24) {
-                    counter++; 
+                if (hour_counter < 24) {
+                    hour_counter++; 
                     // Activate timer (needed when seconds_remaining == 0)
                     timer_active = true;
-                    seconds_remaining += 10;
+                    seconds_remaining += 3600;
                     // Start a new timer thread if there is none running yet or 
                     //      if the previous one has finished
                     if (is_thread_completed) {

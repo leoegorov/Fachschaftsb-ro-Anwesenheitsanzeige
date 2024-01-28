@@ -1,5 +1,6 @@
 .DS_Store
 **/.DS_Store
+glad/.DS_Store
 .vscode/
 bin/anwesenheit.app 
 *.o
