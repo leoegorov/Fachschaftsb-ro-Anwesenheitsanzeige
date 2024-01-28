@@ -194,7 +194,8 @@ int main() {
             ImGui::Spacing();
             ImGui::Columns(2, "table1", false); // 4-ways, with border
             ImGui::TextWrapped("Live-Status:"); ImGui::NextColumn();
-            ImGui::TextWrapped("🔴 🟢 ⚫️ 🟡 Büro [aktuell | noch 3 Stunden] [un]besetzt"); ImGui::NextColumn();  // TODO
+            // ImGui::TextWrapped("🔴 🟢 ⚫️ 🟡 Büro [aktuell | noch 3 Stunden] [un]besetzt"); ImGui::NextColumn();  // TODO
+            ImGui::TextWrapped("Büro aktuell %s", phrase_is_present); ImGui::NextColumn();
             ImGui::Columns(1);
             ImGui::Spacing();
 
