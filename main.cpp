@@ -33,9 +33,10 @@
 #include "timer.h"
 
 
-int http_response_code = 0; 
+int http_response_code_wiki = 0; 
+int http_response_code_b038 = 0;
 std::thread timerThread;
-bool online = false;
+bool online = true;
 
 #ifdef __UNIX__
 uint64_t getSystemUptime() {
@@ -178,8 +179,8 @@ int main() {
     unsigned char* data_ci_g = stbi_load("./img/circle-g.png", &circle_width, &circle_height, &circle_channels, 4); // 4 for forced RGBA
     unsigned char* data_ci_o = stbi_load("./img/circle-o.png", &circle_width, &circle_height, &circle_channels, 4); // 4 for forced RGBA
     if (!data_ci_r || !data_ci_g || !data_ci_o) {
-    // Handle error (e.g., file not found or invalid format)
-}
+        // Handle error (e.g., file not found or invalid format)
+    }
 
     GLuint circle_r, circle_g, circle_o;
     glGenTextures(1, &circle_r);
@@ -402,13 +403,36 @@ int main() {
             ImGui::Text("%s", uptimeStr.c_str());
             ImGui::Spacing();
             if (ImGui::Button("Verbindungstest", ImVec2(160,0))) { 
-                    test_connection("https://wikipedia.org", &http_response_code);
+                    test_connection("https://wikipedia.org", &http_response_code_wiki);
+                    test_connection("https://gaf.fs.lmu.de/b038", &http_response_code_b038);
             }
-            if (http_response_code > 0) {
-                ImGui::TextWrapped("HTTP Response from \nwikipedia.org:  %d", http_response_code);
+            if (http_response_code_wiki > 0 || http_response_code_b038 > 0) {
+                ImGui::TextWrapped("HTTP Response from \nwikipedia.org:");
+                if (http_response_code_wiki > 0 && http_response_code_wiki < 400) {
+                    ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
+                } else { 
+                    ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
+                }
+                ImGui::SameLine(0.0f, 15.0f);
+                ImGui::TextWrapped("%d", http_response_code_wiki);
+
+                ImGui::TextWrapped("HTTP Response from \ngaf.fs.lmu.de/b038:");
+                if (http_response_code_b038 > 0 && http_response_code_b038 < 400) {
+                    ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
+                    online = true;
+                } else { 
+                    ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
+                }
+                ImGui::SameLine(0.0f, 15.0f);
+                ImGui::TextWrapped("%d", http_response_code_b038);
+
+                ImGui::Spacing();
+
+                ImGui::TextWrapped("Die Datenübertragung erfolgt an gaf.fs.lmu.de/b038");
                 ImGui::Spacing();
                 if (ImGui::Button("Cache leeren", ImVec2(160, 0))) {
-                    http_response_code = 0;
+                    http_response_code_wiki = 0;
+                    http_response_code_b038 = 0;
                 }
             }
             // std::cout << "HTTP response from wikipedia:  " << http_response_code;
