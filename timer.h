@@ -46,6 +46,11 @@ void timer_start() {
             // std::lock_guard<std::mutex> lock(mtx);
             std::cout << "Countdown stopped" << std::endl;
 
+            // reset the hour counter
+            hour_counter = 0;
+            // reset the seconds remaining
+            seconds_remaining = 0;
+
             // Call the function
             timer_end();
         }

@@ -226,7 +226,11 @@ int main() {
                     
                     // 
                 }
-                // TODO: "leave room" call here if hour_counter == 0
+                else {
+                    // "leave room" call here if hour_counter == 0
+                    hour_counter = 0;
+                    seconds_remaining = 0;  // timer_end() will be called, doesn't hurt
+                }
             }
 
             ImGui::SameLine(0.0f, spacing);
