@@ -13,7 +13,7 @@ std::mutex mtx;  // Mutex for thread-safe output
 
 bool timer_active = false;
 static int hour_counter = 0;
-int seconds_remaining = 0;
+static int seconds_remaining = 0;
 
 void timer_start() {
     using namespace std::chrono;
@@ -28,15 +28,13 @@ void timer_start() {
         // Update the time remaining
         seconds_remaining--;
 
-        // Update the hour counter
-        if (seconds_remaining % 3600 == 1800) {
-            hour_counter--;
-            std::cout << "Hour counter reduced by one, now at " << hour_counter << std::endl;
-        }
-
-        // Output the time remaining (thread-safe)
-        std::lock_guard<std::mutex> lock(mtx);
+        // Output the time remaining
         std::cout << "Time remaining: " << seconds_remaining << " seconds" << std::endl;
+
+        // Update the hour counter
+        // set hour_counter to full int devision of seconds_remaining / 3600
+        hour_counter = seconds_remaining / 3600;
+        std::cout << "Hour counter now at " << hour_counter << std::endl;
 
         // Check if countdown has finished
         if (seconds_remaining <= 0) {
