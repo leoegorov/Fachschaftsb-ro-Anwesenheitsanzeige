@@ -35,12 +35,12 @@ void timer_start() {
         seconds_remaining--;
 
         // Output the time remaining
-        std::cout << "Time remaining: " << seconds_remaining << " seconds" << std::endl;
+        // std::cout << "Time remaining: " << seconds_remaining << " seconds" << std::endl;
 
         // Update the hour counter
         // set hour_counter to full int devision of seconds_remaining / 3600
         hour_counter = seconds_remaining / 3600;
-        std::cout << "Hour counter now at " << hour_counter << std::endl;
+        // std::cout << "Hour counter now at " << hour_counter << std::endl;
 
         // Check if countdown has finished
         if (seconds_remaining <= 0) {

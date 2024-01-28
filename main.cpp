@@ -176,6 +176,11 @@ int main() {
 
     int circle_width, circle_height, circle_channels;
     unsigned char* data_ci_r = stbi_load("./img/circle-r.png", &circle_width, &circle_height, &circle_channels, 4); // 4 for forced RGBA
+    // check if data_ci_r is NULL
+    if (!data_ci_r) {
+        // Handle error (e.g., file not found or invalid format)
+        std::cout << "Error loading image circle red" << std::endl;
+    }
     unsigned char* data_ci_g = stbi_load("./img/circle-g.png", &circle_width, &circle_height, &circle_channels, 4); // 4 for forced RGBA
     unsigned char* data_ci_o = stbi_load("./img/circle-o.png", &circle_width, &circle_height, &circle_channels, 4); // 4 for forced RGBA
     if (!data_ci_r || !data_ci_g || !data_ci_o) {
@@ -227,7 +232,6 @@ int main() {
     // glBindTexture(GL_TEXTURE_2D, circle_o);
     // // Set texture parameters and upload data...
     // glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_o);
-
     stbi_image_free(data_ci_r); // Free the image memory
     stbi_image_free(data_ci_g); // Free the image memory
     stbi_image_free(data_ci_o); // Free the image memory
