@@ -179,7 +179,7 @@ int main() {
     // check if data_ci_r is NULL
     if (!data_ci_r) {
         // Handle error (e.g., file not found or invalid format)
-        std::cout << "Error loading image circle red" << std::endl;
+        std::cout << "data_ci_r is NULL" << std::endl;
     }
     unsigned char* data_ci_g = stbi_load("./img/circle-g.png", &circle_width, &circle_height, &circle_channels, 4); // 4 for forced RGBA
     unsigned char* data_ci_o = stbi_load("./img/circle-o.png", &circle_width, &circle_height, &circle_channels, 4); // 4 for forced RGBA
@@ -191,6 +191,9 @@ int main() {
     glGenTextures(1, &circle_r);
     glGenTextures(1, &circle_g);
     glGenTextures(1, &circle_o);
+    std::cout << "circle_r: " << circle_r << std::endl;
+    std::cout << "circle_g: " << circle_g << std::endl;
+    std::cout << "circle_o: " << circle_o << std::endl;
     // Setup red texture
     glBindTexture(GL_TEXTURE_2D, circle_r);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
