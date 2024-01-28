@@ -174,20 +174,41 @@ int main() {
     // io.Fonts->Build();
 
     int circle_width, circle_height, circle_channels;
-    unsigned char* data = stbi_load("./img/circle-r.png", &circle_width, &circle_height, &circle_channels, 4); // 4 for forced RGBA
-    if(data == nullptr) {
-        // Handle error
-    }
-    GLuint circle_r;
-    glGenTextures(1, &circle_r);
-    glBindTexture(GL_TEXTURE_2D, circle_r);
+    unsigned char* data_ci_r = stbi_load("./img/circle-r.png", &circle_width, &circle_height, &circle_channels, 4); // 4 for forced RGBA
+    unsigned char* data_ci_g = stbi_load("./img/circle-g.png", &circle_width, &circle_height, &circle_channels, 4); // 4 for forced RGBA
+    unsigned char* data_ci_o = stbi_load("./img/circle-o.png", &circle_width, &circle_height, &circle_channels, 4); // 4 for forced RGBA
+    if (!data_ci_r || !data_ci_g || !data_ci_o) {
+    // Handle error (e.g., file not found or invalid format)
+}
+
+    GLuint circle_r, circle_g, circle_o;
+    // glGenTextures(1, &circle_r);
+    // glGenTextures(1, &circle_g);
+    // glGenTextures(1, &circle_o);
+    // glBindTexture(GL_TEXTURE_2D, circle_r);
+    // glBindTexture(GL_TEXTURE_2D, circle_g);
+    // glBindTexture(GL_TEXTURE_2D, circle_o);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-    stbi_image_free(data); // Free the image memory
+    // glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+    // Setup red texture
+    glBindTexture(GL_TEXTURE_2D, circle_r);
+    // Set texture parameters and upload data...
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_r);
+    // Setup green texture
+    glBindTexture(GL_TEXTURE_2D, circle_g);
+    // Set texture parameters and upload data...
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_g);
+    // Setup orange texture
+    glBindTexture(GL_TEXTURE_2D, circle_o);
+    // Set texture parameters and upload data...
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_o);
 
+    stbi_image_free(data_ci_r); // Free the image memory
+    stbi_image_free(data_ci_g); // Free the image memory
+    stbi_image_free(data_ci_o); // Free the image memory
 
 
     // style
@@ -248,7 +269,7 @@ int main() {
             ImGui::SameLine(0.0f, 15.0f);
             // ImGui::TextWrapped("🔴 🟢 ⚫️ 🟡 Büro [aktuell | noch 3 Stunden] [un]besetzt"); ImGui::NextColumn();  // TODO
             // ImGui::Image((void*)phrase_light_current, ImVec2(40, 40)); ImGui::NextColumn();
-            ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
+            ImGui::Image((void*)(intptr_t)circle_o, ImVec2(16, 16));
             ImGui::NextColumn();
             ImGui::TextWrapped("Büro aktuell %s", phrase_is_present); ImGui::NextColumn();
             ImGui::Columns(1);
