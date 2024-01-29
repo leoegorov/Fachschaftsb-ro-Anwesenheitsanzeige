@@ -26,9 +26,7 @@
 // #include <SDL_opengl.h>
 #include "glad/glad.h" // Include GLAD
 
-// #include "loadpng.h"
-#define STB_IMAGE_IMPLEMENTATION
-#include "stb_image.h"
+#include "load_texture.h"
 
 #include "auto_con_test.h"
 #include "timer.h"
@@ -135,98 +133,18 @@ int main() {
     // Automatic connection test every minute
     autoConnectionTestThread = std::thread(auto_test_connection, &online);
 
-    // Font for traffic light indicator
-    // ImFont* font_normal = io.Fonts->AddFontFromFileTTF("./imgui-1.89.9/misc/fonts/ProggyClean.ttf", 13.0f);
-    // ImFont* font_emoji = io.Fonts->AddFontFromFileTTF("./imgui-1.89.9/misc/fonts/NotoColorEmoji-Regular.ttf", 13.0f);
-    // Merge fonts
-    // ImVector<ImWchar> ranges;
-    // ImFontGlyphRangesBuilder builder;
-    // builder.AddRanges(io.Fonts->GetGlyphRangesDefault()); // Add default ranges
-    // // builder.AddRanges(io.Fonts->GetGlyphRangesJapanese()); // Add more ranges if needed
-    // builder.BuildRanges(&ranges); // Build the ranges
-    // io.Fonts->AddFontFromFileTTF("./imgui-1.89.9/misc/fonts/ProggyClean.ttf", 13.0f, NULL, ranges.Data);
-    // Define a range for emoji characters (for example, the most common block)
-    // static const ImWchar icons_ranges[] = { 0x1F300, 0x1F64F, 0, }; // Emojis range
-    // // Load font with the emoji range
-    // ImFontConfig config;
-    // config.MergeMode = true; // Enable merge mode to merge with the default font
-    // io.Fonts->AddFontFromFileTTF("./imgui-1.89.9/misc/fonts/NotoColorEmoji-Regular.ttf", 13.0f, &config, icons_ranges);
-    // io.Fonts->Build();
-    // io.Fonts->AddFontFromFileTTF("./imgui-1.89.9/misc/fonts/NotoColorEmoji-Regular.ttf", 13.0f);
-    // // static ImWchar ranges[] = { 0x1, 0x1FFFF, 0 };
-    // static ImWchar ranges[] = { 0x20, 0xFFFF, 0 }; // This includes basic multilingual plane
-    // static ImFontConfig cfg;
-    // cfg.OversampleH = cfg.OversampleV = 1;
-    // cfg.MergeMode = true;
-    // // cfg.FontBuilderFlags |= ImGuiFreeTypeBuilderFlags_LoadColor;
-    // io.Fonts->AddFontFromFileTTF("./imgui-1.89.9/misc/fonts/ProggyClean.ttf", 13.0f, &cfg, ranges);
-    // io.Fonts->Build();
-
-    int circle_width, circle_height, circle_channels;
-    unsigned char* data_ci_r = stbi_load("./img/circle-r.png", &circle_width, &circle_height, &circle_channels, 4); // 4 for forced RGBA
-    // check if data_ci_r is NULL
-    if (!data_ci_r) {
-        // Handle error (e.g., file not found or invalid format)
-        std::cout << "data_ci_r is NULL" << std::endl;
-    }
-    unsigned char* data_ci_g = stbi_load("./img/circle-g.png", &circle_width, &circle_height, &circle_channels, 4); // 4 for forced RGBA
-    unsigned char* data_ci_o = stbi_load("./img/circle-o.png", &circle_width, &circle_height, &circle_channels, 4); // 4 for forced RGBA
-    if (!data_ci_r || !data_ci_g || !data_ci_o) {
-        // Handle error (e.g., file not found or invalid format)
-    }
-
-    GLuint circle_r, circle_g, circle_o;
-    glGenTextures(1, &circle_r);
-    glGenTextures(1, &circle_g);
-    glGenTextures(1, &circle_o);
-    std::cout << "circle_r: " << circle_r << std::endl;
-    std::cout << "circle_g: " << circle_g << std::endl;
-    std::cout << "circle_o: " << circle_o << std::endl;
-    // Setup red texture
-    glBindTexture(GL_TEXTURE_2D, circle_r);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_r);
-    // Setup red texture
-    glBindTexture(GL_TEXTURE_2D, circle_g);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_g);
-    // Setup orange texture
-    glBindTexture(GL_TEXTURE_2D, circle_o);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_o);
-    // glBindTexture(GL_TEXTURE_2D, circle_r);
-    // glBindTexture(GL_TEXTURE_2D, circle_g);
-    // glBindTexture(GL_TEXTURE_2D, circle_o);
-    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    // // glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-    // // Setup red texture
-    // glBindTexture(GL_TEXTURE_2D, circle_r);
-    // // Set texture parameters and upload data...
-    // glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_r);
-    // // Setup green texture
-    // glBindTexture(GL_TEXTURE_2D, circle_g);
-    // // Set texture parameters and upload data...
-    // glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_g);
-    // // Setup orange texture
-    // glBindTexture(GL_TEXTURE_2D, circle_o);
-    // // Set texture parameters and upload data...
-    // glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, circle_width, circle_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data_ci_o);
-    stbi_image_free(data_ci_r); // Free the image memory
-    stbi_image_free(data_ci_g); // Free the image memory
-    stbi_image_free(data_ci_o); // Free the image memory
-
+    // Load images
+    int my_image_width = 16;
+    int my_image_height = 16;
+    GLuint circle_r = 0;
+    GLuint circle_g = 0;
+    GLuint circle_o = 0;
+    bool ret = LoadTextureFromFile("./img/circle-r.png", &circle_r, &my_image_width, &my_image_height);
+    IM_ASSERT(ret);
+    ret = LoadTextureFromFile("./img/circle-g.png", &circle_g, &my_image_width, &my_image_height);
+    IM_ASSERT(ret);
+    ret = LoadTextureFromFile("./img/circle-o.png", &circle_o, &my_image_width, &my_image_height);
+    IM_ASSERT(ret);
 
     // style
     ImGuiStyle& style = ImGui::GetStyle();
@@ -465,22 +383,22 @@ int main() {
             float availableWidth = ImGui::GetContentRegionAvail().x;
             if (ImGui::Button("Zurück", ImVec2(availableWidth, 80))) { 
 		    ImGui::CloseCurrentPopup(); 
-	    }
+	        }
             if (ImGui::Button("Bildschirm dimmen", ImVec2(availableWidth, 80))) { 
 		    ImGui::CloseCurrentPopup(); 
-	    }
+	        }
             if (ImGui::Button("Neustart", ImVec2(availableWidth, 80))) { 
 		    ImGui::CloseCurrentPopup(); 
 		    // Call the shutdown command
                     system("sudo shutdown -r now");
                     return 0;
-	    }
+	         }
             if (ImGui::Button("Ausschalten", ImVec2(availableWidth, 80))) { 
 		    // ImGui::CloseCurrentPopup(); 
                     // Call the shutdown command
                     system("sudo shutdown now");
                     return 0;
-	    }
+	        }
             ImGui::EndPopup();
         }
 
