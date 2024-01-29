@@ -78,7 +78,7 @@ std::string format_timer(int seconds) {
     uint64_t minutes = (seconds % 3600) / 60;
     uint64_t secs = seconds % 60;
     char buffer[80];
-    snprintf(buffer, sizeof(buffer), "Verbl. Anwesenheit: %llu h %llu m %llu s", hours, minutes, secs);
+    snprintf(buffer, sizeof(buffer), "Verbl. Anwesenh.: %llu h %llu m %llu s", hours, minutes, secs);
     return std::string(buffer);
 }
 
@@ -283,7 +283,7 @@ int main() {
             ImGui::TextWrapped("Live-Status:"); 
             // Q: How to use SameLine() with a little padding?
             
-            ImGui::SameLine(0.0f, 15.0f);
+            ImGui::SameLine(0.0f, 10.0f);
             // ImGui::TextWrapped("🔴 🟢 ⚫️ 🟡 Büro [aktuell | noch 3 Stunden] [un]besetzt"); ImGui::NextColumn();  // TODO
             // ImGui::Image((void*)phrase_light_current, ImVec2(40, 40)); ImGui::NextColumn();
             // std::lock_guard<std::mutex> lock(circleMutex);
@@ -295,7 +295,11 @@ int main() {
                 ImGui::Image((void*)(intptr_t)circle_o, ImVec2(16, 16));
             }
             ImGui::NextColumn();
-            ImGui::TextWrapped("Büro aktuell %s", phrase_is_present); ImGui::NextColumn();
+            if (online) {
+                ImGui::TextWrapped("Büro aktuell %s", phrase_is_present); ImGui::NextColumn();
+            } else {
+                ImGui::TextWrapped("Keine Verbindung zum Server"); ImGui::NextColumn();
+            }
             ImGui::Columns(1);
             ImGui::Spacing();
 
