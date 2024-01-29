@@ -1,3 +1,4 @@
+#pragma once
 #include <chrono>
 #include <functional>
 #include <iostream>
@@ -69,7 +70,7 @@ void timer_start() {
 void timer_end() {
     // do something
     // std::lock_guard<std::mutex> lock(mtx);  // Don't need, non blocking write
-    std::cout << "doing funny things" << std::endl;
+    // std::cout << "doing funny things" << std::endl;
 
     // Set the thread completed flag
     is_thread_completed = true;

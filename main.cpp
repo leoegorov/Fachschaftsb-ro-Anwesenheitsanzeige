@@ -30,13 +30,15 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
+#include "auto_con_test.h"
 #include "timer.h"
 
 
 int http_response_code_wiki = 0; 
 int http_response_code_b038 = 0;
 std::thread timerThread;
-bool online = true;
+std::thread autoConnectionTestThread;
+bool online = false;
 
 #ifdef __UNIX__
 uint64_t getSystemUptime() {
@@ -80,24 +82,7 @@ std::string format_timer(int seconds) {
     return std::string(buffer);
 }
 
-void test_connection(const char* url, int* response_code) {
-    CURL* curl = curl_easy_init();
-    if (curl) {
-        CURLcode res;
 
-        curl_easy_setopt(curl, CURLOPT_URL, url);
-        curl_easy_setopt(curl, CURLOPT_NOBODY, 1L);
-        res = curl_easy_perform(curl);
-
-        if (res == CURLE_OK) {
-            long temp_response_code;
-            curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &temp_response_code);
-            *response_code = static_cast<int>(temp_response_code);
-        }
-
-        curl_easy_cleanup(curl);
-    }
-}
 
 int main() {
     // Initialize SDL
@@ -146,6 +131,9 @@ int main() {
 
     // variables for app
     bool transmit_duration = false;
+
+    // Automatic connection test every minute
+    autoConnectionTestThread = std::thread(auto_test_connection, &online);
 
     // Font for traffic light indicator
     // ImFont* font_normal = io.Fonts->AddFontFromFileTTF("./imgui-1.89.9/misc/fonts/ProggyClean.ttf", 13.0f);
@@ -429,6 +417,7 @@ int main() {
                     online = true;
                 } else { 
                     ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
+                    online = false;
                 }
                 ImGui::SameLine(0.0f, 15.0f);
                 ImGui::TextWrapped("%d", http_response_code_b038);
