@@ -28,7 +28,7 @@
 #include "glad/glad.h" // Include GLAD
 
 #include "load_texture.h"
-
+#include "write_status_to_file.h"
 #include "auto_con_test.h"
 #include "timer.h"
 
@@ -209,6 +209,10 @@ int main() {
             // ImGui::Image((void*)phrase_light_current, ImVec2(40, 40)); ImGui::NextColumn();
             // std::lock_guard<std::mutex> lock(circleMutex);
             // int hour_counter_plus_one = hour_counter + 1;
+
+            // Backup previous phrase
+            // std::string phrase_complete_tmp = phrase_complete;
+
             if (!online) {
                 ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
             } else if (timer_active) {
@@ -230,7 +234,14 @@ int main() {
             } else {
                 phrase_complete_tmp = "Keine Verbindung zum Server";
             }
-            phrase_complete = phrase_complete_tmp.c_str();
+            // phrase_complete = phrase_complete_tmp.c_str();
+            // Check if phrase has changed with std::string::compare()
+            if (phrase_complete_tmp.compare(phrase_complete) != 0) {
+                phrase_complete = phrase_complete_tmp.c_str();
+                // Write the status to file
+                write_status(phrase_complete);
+            }
+
             ImGui::TextWrapped(phrase_complete); ImGui::NextColumn();
 
             ImGui::Columns(1);
