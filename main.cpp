@@ -214,7 +214,9 @@ int main() {
             }
             ImGui::NextColumn();
             if (online) {
-                if (transmit_duration) {
+                if (phrase_is_present == "unbesetzt") {
+                    ImGui::TextWrapped("Büro aktuell %s", phrase_is_present); ImGui::NextColumn();  // TODO unify
+                } else if (transmit_duration) {
                     ImGui::TextWrapped("Büro noch %d - %d Stunden %s", hour_counter, hour_counter + 1, phrase_is_present); ImGui::NextColumn();
                 } else {
                     ImGui::TextWrapped("Büro aktuell %s", phrase_is_present); ImGui::NextColumn();
