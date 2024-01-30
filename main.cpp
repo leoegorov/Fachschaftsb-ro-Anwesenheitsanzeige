@@ -13,6 +13,7 @@
     #include <sys/sysctl.h>
     #include <ctime>
 #endif
+// #include <sstream>
 
 #include "imgui.h"  // ui
 #include "backends/imgui_impl_opengl3.h"
@@ -37,6 +38,8 @@ int http_response_code_b038 = 0;
 std::thread timerThread;
 std::thread autoConnectionTestThread;
 bool online = true;
+std::string phrase_complete_tmp;
+static const char* phrase_complete = "";
 
 #ifdef __UNIX__
 uint64_t getSystemUptime() {
@@ -205,6 +208,7 @@ int main() {
             // ImGui::TextWrapped("🔴 🟢 ⚫️ 🟡 Büro [aktuell | noch 3 Stunden] [un]besetzt"); ImGui::NextColumn();  // TODO
             // ImGui::Image((void*)phrase_light_current, ImVec2(40, 40)); ImGui::NextColumn();
             // std::lock_guard<std::mutex> lock(circleMutex);
+            // int hour_counter_plus_one = hour_counter + 1;
             if (!online) {
                 ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
             } else if (timer_active) {
@@ -214,16 +218,21 @@ int main() {
             }
             ImGui::NextColumn();
             if (online) {
-                if (phrase_is_present == "unbesetzt") {
-                    ImGui::TextWrapped("Büro aktuell %s", phrase_is_present); ImGui::NextColumn();  // TODO unify
+                if (std::string(phrase_is_present) == "unbesetzt") {  // TODO unify
+                    phrase_complete_tmp = "Büro aktuell " + std::string(phrase_is_present);
                 } else if (transmit_duration) {
-                    ImGui::TextWrapped("Büro noch %d - %d Stunden %s", hour_counter, hour_counter + 1, phrase_is_present); ImGui::NextColumn();
+                    phrase_complete_tmp = "Büro noch " + std::to_string(hour_counter) + " - " + 
+                        std::to_string(hour_counter + 1) + " Stunden " + std::string(phrase_is_present);
                 } else {
-                    ImGui::TextWrapped("Büro aktuell %s", phrase_is_present); ImGui::NextColumn();
+                    phrase_complete_tmp = "Büro aktuell " + std::string(phrase_is_present);
                 }
+                
             } else {
-                ImGui::TextWrapped("Keine Verbindung zum Server"); ImGui::NextColumn();
+                phrase_complete_tmp = "Keine Verbindung zum Server";
             }
+            phrase_complete = phrase_complete_tmp.c_str();
+            ImGui::TextWrapped(phrase_complete); ImGui::NextColumn();
+
             ImGui::Columns(1);
             ImGui::Spacing();
 

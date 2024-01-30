@@ -16,7 +16,7 @@ std::mutex circleMutex;  // Mutex for thread-safe output
 bool timer_active = false;
 static int hour_counter = 0;
 static int seconds_remaining = 0;
-static char* phrase_is_present = "unbesetzt";
+static const char* phrase_is_present = "unbesetzt";
 
 void timer_start() {
     using namespace std::chrono;
