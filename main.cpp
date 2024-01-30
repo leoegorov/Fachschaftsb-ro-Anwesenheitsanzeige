@@ -39,7 +39,8 @@ std::thread timerThread;
 std::thread autoConnectionTestThread;
 bool online = true;
 std::string phrase_complete_tmp;
-static const char* phrase_complete = "";
+static const char* phrase_complete = "Büro aktuell unbesetzt";
+static const char* phrase_complete_previous = "Büro aktuell unbesetzt";
 
 #ifdef __UNIX__
 uint64_t getSystemUptime() {
@@ -234,12 +235,16 @@ int main() {
             } else {
                 phrase_complete_tmp = "Keine Verbindung zum Server";
             }
-            // phrase_complete = phrase_complete_tmp.c_str();
-            // Check if phrase has changed with std::string::compare()
-            if (phrase_complete_tmp.compare(phrase_complete) != 0) {
-                phrase_complete = phrase_complete_tmp.c_str();
-                // Write the status to file
-                write_status(phrase_complete);
+            
+            phrase_complete = phrase_complete_tmp.c_str();
+            // Check if phrase_complete has changed with respect to phrase_complete_previous
+            // Q: How to compare two const char*?
+
+            if (strcmp(phrase_complete, phrase_complete_previous) != 0) {
+                // Write the new phrase to file
+                write_status(std::string(phrase_complete));
+                // Update phrase_complete_previous
+                phrase_complete_previous = phrase_complete;
             }
 
             ImGui::TextWrapped(phrase_complete); ImGui::NextColumn();
