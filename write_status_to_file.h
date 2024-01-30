@@ -5,8 +5,9 @@
 void write_status(std::string status) {
     // Create an ofstream object for file writing
     #ifdef __UNIX__
-    std::ofstream file("~/Desktop/anwesenheit_status.txt");
-    #else if __APPLE__
+    std::ofstream file("./anwesenheit_status.txt");
+    #endif
+    #ifdef __APPLE__
     std::ofstream file("./anwesenheit_status.txt");
     #endif
 
