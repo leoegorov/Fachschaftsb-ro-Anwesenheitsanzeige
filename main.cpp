@@ -36,7 +36,7 @@ int http_response_code_wiki = 0;
 int http_response_code_b038 = 0;
 std::thread timerThread;
 std::thread autoConnectionTestThread;
-bool online = false;
+bool online = true;
 
 #ifdef __UNIX__
 uint64_t getSystemUptime() {
@@ -214,7 +214,11 @@ int main() {
             }
             ImGui::NextColumn();
             if (online) {
-                ImGui::TextWrapped("Büro aktuell %s", phrase_is_present); ImGui::NextColumn();
+                if (transmit_duration) {
+                    ImGui::TextWrapped("Büro noch %d - %d Stunden %s", hour_counter, hour_counter + 1, phrase_is_present); ImGui::NextColumn();
+                } else {
+                    ImGui::TextWrapped("Büro aktuell %s", phrase_is_present); ImGui::NextColumn();
+                }
             } else {
                 ImGui::TextWrapped("Keine Verbindung zum Server"); ImGui::NextColumn();
             }
@@ -321,7 +325,7 @@ int main() {
             ImGui::Spacing();
             if (ImGui::Button("Verbindungstest", ImVec2(160,0))) { 
                     test_connection("https://wikipedia.org", &http_response_code_wiki);
-                    test_connection("https://gaf.fs.lmu.de/b038", &http_response_code_b038);
+                    test_connection("https://gaf.fs.lmu.de/", &http_response_code_b038);  // TODO
             }
             if (http_response_code_wiki > 0 || http_response_code_b038 > 0) {
                 ImGui::TextWrapped("HTTP Response from \nwikipedia.org:");
@@ -333,7 +337,7 @@ int main() {
                 ImGui::SameLine(0.0f, 15.0f);
                 ImGui::TextWrapped("%d", http_response_code_wiki);
 
-                ImGui::TextWrapped("HTTP Response from \ngaf.fs.lmu.de/b038:");
+                ImGui::TextWrapped("HTTP Response from \ngaf.fs.lmu.de/:");
                 if (http_response_code_b038 > 0 && http_response_code_b038 < 400) {
                     ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
                     online = true;
