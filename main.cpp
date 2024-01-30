@@ -243,6 +243,8 @@ int main() {
             if (strcmp(phrase_complete, phrase_complete_previous) != 0) {
                 // Write the new phrase to file
                 write_status(std::string(phrase_complete));
+                // Send the new phrase to Telegram
+                // send_telegram_message(std::string(phrase_complete));  // TODO: here and not in write_status_to_file.h
                 // Update phrase_complete_previous
                 phrase_complete_previous = phrase_complete;
             }
