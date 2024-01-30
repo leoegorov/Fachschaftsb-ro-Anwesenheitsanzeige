@@ -325,7 +325,7 @@ int main() {
             ImGui::Spacing();
             if (ImGui::Button("Verbindungstest", ImVec2(160,0))) { 
                     test_connection("https://wikipedia.org", &http_response_code_wiki);
-                    test_connection("https://gaf.fs.lmu.de/", &http_response_code_b038);  // TODO
+                    test_connection("https://fs.lmu.de/", &http_response_code_b038);  // TODO
             }
             if (http_response_code_wiki > 0 || http_response_code_b038 > 0) {
                 ImGui::TextWrapped("HTTP Response from \nwikipedia.org:");
@@ -337,7 +337,7 @@ int main() {
                 ImGui::SameLine(0.0f, 15.0f);
                 ImGui::TextWrapped("%d", http_response_code_wiki);
 
-                ImGui::TextWrapped("HTTP Response from \ngaf.fs.lmu.de/:");
+                ImGui::TextWrapped("HTTP Response from \nfs.lmu.de/:");
                 if (http_response_code_b038 > 0 && http_response_code_b038 < 400) {
                     ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
                     online = true;
@@ -350,7 +350,7 @@ int main() {
 
                 ImGui::Spacing();
 
-                ImGui::TextWrapped("Die Datenübertragung erfolgt an gaf.fs.lmu.de/b038");
+                ImGui::TextWrapped("Die Datenübertragung erfolgt an hund.fs.lmu.de");
                 ImGui::Spacing();
                 if (ImGui::Button("Cache leeren", ImVec2(160, 0))) {
                     http_response_code_wiki = 0;

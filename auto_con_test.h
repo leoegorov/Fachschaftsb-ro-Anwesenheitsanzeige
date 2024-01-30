@@ -28,7 +28,7 @@ void test_connection(const char* url, int* response_code) {
 void auto_test_connection(bool* online) {
     int response_code = 0;
     // test_connection("https://gaf.fs.lmu.de/b038", &response_code); // TODO
-    test_connection("https://gaf.fs.lmu.de/", &response_code);
+    test_connection("https://fs.lmu.de/", &response_code);
     std::cout << "Auto connection test response code: " << response_code << std::endl;
     if (response_code >= 200 && response_code < 400) {
         *online = true;
