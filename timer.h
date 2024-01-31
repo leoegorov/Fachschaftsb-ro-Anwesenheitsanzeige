@@ -16,7 +16,7 @@ std::mutex circleMutex;  // Mutex for thread-safe output
 bool timer_active = false;
 static int hour_counter = 0;
 static int seconds_remaining = 0;
-static const char* phrase_is_present = "unbesetzt";
+static const char* phrase_is_present = "zu";
 
 void timer_start() {
     using namespace std::chrono;
@@ -26,7 +26,7 @@ void timer_start() {
     // Set phrased status
     // std::lock_guard<std::mutex> lock(circleMutex);
     // circle_current = circle_g;
-    phrase_is_present = "besetzt";
+    phrase_is_present = "offen";
 
     while (timer_active) {
         // Sleep for 1 second
@@ -48,7 +48,7 @@ void timer_start() {
             // Stop the timer
             timer_active = false;
             // Set the phrased status
-            phrase_is_present = "unbesetzt";
+            phrase_is_present = "zu";
             // std::lock_guard<std::mutex> lock(circleMutex);
             // circle_current = circle_o;
 

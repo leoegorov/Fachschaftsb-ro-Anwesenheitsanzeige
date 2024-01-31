@@ -39,8 +39,8 @@ std::thread timerThread;
 std::thread autoConnectionTestThread;
 bool online = true;
 std::string phrase_complete_tmp;
-static const char* phrase_complete = "Büro aktuell unbesetzt";
-static const char* phrase_complete_previous = "Büro aktuell unbesetzt";
+static const char* phrase_complete = "Büro aktuell zu";
+static const char* phrase_complete_previous = "Büro aktuell zu";
 
 #ifdef __UNIX__
 uint64_t getSystemUptime() {
@@ -194,7 +194,7 @@ int main() {
         if (ImGui::CollapsingHeader("Anwesenheit", ImGuiTreeNodeFlags_DefaultOpen))
         {
             ImGui::TextWrapped("Bestimme, wie lange noch der Status \"Büro aktuell "
-                "besetzt\" auf der GAF-Webseite öffentlich angezeigt werden soll.");
+                "offen\" auf der GAF-Webseite öffentlich angezeigt werden soll.");
             ImGui::Spacing();
 
             ImGui::Separator();
@@ -206,7 +206,7 @@ int main() {
             // Q: How to use SameLine() with a little padding?
             
             ImGui::SameLine(0.0f, 10.0f);
-            // ImGui::TextWrapped("🔴 🟢 ⚫️ 🟡 Büro [aktuell | noch 3 Stunden] [un]besetzt"); ImGui::NextColumn();  // TODO
+            // ImGui::TextWrapped("🔴 🟢 ⚫️ 🟡 Büro [aktuell | noch 3 Stunden] [offen|zu"); ImGui::NextColumn();  // TODO
             // ImGui::Image((void*)phrase_light_current, ImVec2(40, 40)); ImGui::NextColumn();
             // std::lock_guard<std::mutex> lock(circleMutex);
             // int hour_counter_plus_one = hour_counter + 1;
@@ -223,7 +223,7 @@ int main() {
             }
             ImGui::NextColumn();
             if (online) {
-                if (std::string(phrase_is_present) == "unbesetzt") {  // TODO unify
+                if (std::string(phrase_is_present) == "zu") {  // TODO unify
                     phrase_complete_tmp = "Büro aktuell " + std::string(phrase_is_present);
                 } else if (transmit_duration) {
                     phrase_complete_tmp = "Büro noch " + std::to_string(hour_counter) + " - " + 
