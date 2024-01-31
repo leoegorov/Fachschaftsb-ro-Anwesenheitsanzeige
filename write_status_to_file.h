@@ -9,7 +9,7 @@ std::string previous_status;
 void send_telegram_message(const std::string& message);
 std::string botToken = "6506158719:AAHVoZDyCWITKIxQEXxC_UEWd_P3JxWCq7E";
 std::string chatID = "-1002081111741";
-// std::string message = "Hello, this is a test message from my C++ app!";
+void send_spaceapi_message();
 
 void write_status(std::string status) {  // TODO: duplicate check earlier
     if (previous_status == status) {
@@ -17,9 +17,15 @@ void write_status(std::string status) {  // TODO: duplicate check earlier
         // std::cout << "Status has not changed, not writing to file." << std::endl;
         return;
     }
-    else {
+    else {                              // Status has changed, second check seems to work
         // Update previous status
         previous_status = status;
+
+        // Send message to Telegram        // TODO: move to main
+        send_telegram_message(status);  // TODO: duplicate check earlier
+
+        // Send message to SpaceAPI        // TODO: move to main
+        send_spaceapi_message();
     }
 
     // Create an ofstream object for file writing
@@ -38,9 +44,6 @@ void write_status(std::string status) {  // TODO: duplicate check earlier
 
         // Close the file
         file.close();
-
-        // Send message to Telegram
-        send_telegram_message(status);  // TODO: duplicate check earlier
     } else {
         // Handle the error (e.g., file couldn't be opened)
         std::cerr << "Unable to open anwesenheit status file for writing." << std::endl;
@@ -62,6 +65,41 @@ void send_telegram_message(const std::string& message) {  // TODO: duplicate che
 
         curl_easy_cleanup(curl);
     }
+}
+
+void send_spaceapi_message() {
+    std::string state_open = timer_active ? "true" : "false";
+    
+    std::string json = R"({
+    "api": "0.13",
+    "api_compatibility": ["14"],
+    "space": "Gruppe aktiver Fachschaftika an der LMU München",
+    "logo": "https://gaf.fs.lmu.de/kontakt/gaf-logo/image",
+    "url": "https://gaf.fs.lmu.de/",
+    "location": {
+        "address": "Theresienstraße 39, 80333 München, Germany",
+        "lon": 48.148,
+        "lat": 11.573
+    },
+    "contact": {
+        "email": "gaf@fs.lmu.de",
+        "issue_mail": "root@fs.lmu.de",
+        "irc": "irc://irc.libera.chat/gaf",
+        "ml": "gaf-news@fs.lmu.de",
+        "phone": "+49 89 2180 4382"
+    },
+    "issue_report_channels": ["issue_mail"],
+    "state": {
+        "open": )" + state_open + R"(
+    },
+    "projects": [
+        "https://opha.se",
+        "https://git.fs.lmu.de"
+    ]
+    })";
+
+    // Output the JSON string
+    std::cout << json << std::endl;
 }
 
 // int main() {

@@ -28,9 +28,9 @@
 #include "glad/glad.h" // Include GLAD
 
 #include "load_texture.h"
-#include "write_status_to_file.h"
 #include "auto_con_test.h"
 #include "timer.h"
+#include "write_status_to_file.h"
 
 
 int http_response_code_wiki = 0; 
@@ -240,14 +240,14 @@ int main() {
             // Check if phrase_complete has changed with respect to phrase_complete_previous
             // Q: How to compare two const char*?
 
-            if (strcmp(phrase_complete, phrase_complete_previous) != 0) {
-                // Write the new phrase to file
-                write_status(std::string(phrase_complete));
-                // Send the new phrase to Telegram
-                // send_telegram_message(std::string(phrase_complete));  // TODO: here and not in write_status_to_file.h
-                // Update phrase_complete_previous
-                phrase_complete_previous = phrase_complete;
-            }
+            // if (strcmp(phrase_complete, phrase_complete_previous) != 0) {   // TEMPORARY in write_status_to_file.h
+            // Write the new phrase to file
+            write_status(std::string(phrase_complete));
+            // Send the new phrase to Telegram
+            // send_telegram_message(std::string(phrase_complete));  // TODO: here and not in write_status_to_file.h
+            // Update phrase_complete_previous
+            phrase_complete_previous = phrase_complete;
+            // }
 
             ImGui::TextWrapped(phrase_complete); ImGui::NextColumn();
 
