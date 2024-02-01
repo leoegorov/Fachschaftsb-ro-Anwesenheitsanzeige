@@ -11,9 +11,10 @@ bool LoadTextureFromFile(const char* filename, GLuint* out_texture, int* out_wid
     std::cout << "Loading texture pi debug 2" << std::endl;
     unsigned char* image_data = stbi_load(filename, &image_width, &image_height, NULL, 4);
     std::cout << "Loading texture pi debug 3" << std::endl;
-    stbi_failure_reason();
-    if (image_data == NULL)
+    if (image_data == NULL) {
+        if (stbi_failure_reason()) std::cout << stbi_failure_reason();
         return false;
+    }
     std::cout << "Loading texture pi debug 4" << std::endl;
 
     // Create a OpenGL texture identifier
