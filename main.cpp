@@ -144,11 +144,15 @@ int main() {
     GLuint circle_g = 0;
     GLuint circle_o = 0;
     bool ret = LoadTextureFromFile("./img/circle-r.png", &circle_r, &my_image_width, &my_image_height);
-    IM_ASSERT(ret);
+    // IM_ASSERT(ret);
+    std::cout << "LoadTextureFromFile ./img/circle-r.png returned " << ret << std::endl;
     ret = LoadTextureFromFile("./img/circle-g.png", &circle_g, &my_image_width, &my_image_height);
-    IM_ASSERT(ret);
+    // IM_ASSERT(ret);
+    std::cout << "LoadTextureFromFile ./img/circle-g.png returned " << ret << std::endl;
     ret = LoadTextureFromFile("./img/circle-o.png", &circle_o, &my_image_width, &my_image_height);
-    IM_ASSERT(ret);
+    // IM_ASSERT(ret);
+    std::cout << "LoadTextureFromFile ./img/circle-o.png returned " << ret << std::endl;
+
 
     // style
     ImGuiStyle& style = ImGui::GetStyle();
