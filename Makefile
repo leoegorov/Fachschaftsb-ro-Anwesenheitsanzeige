@@ -8,8 +8,8 @@ CC  = clang++
 # export MACOSX_DEPLOYMENT_TARGET = 10.15
 # WINCC = x86_64-w64-mingw32-g++
 
-SRC_C    = $(wildcard ./*.c) ./glad/src/glad.c
-SRC_CPP  = $(wildcard ./*.cpp) $(wildcard ./imgui-1.89.9/*.cpp) \
+SRC_C    = $(wildcard ./*.c) $(wildcard ./src/*.c) ./glad/src/glad.c
+SRC_CPP  = $(wildcard ./*.cpp) $(wildcard ./src/*.cpp) $(wildcard ./imgui-1.89.9/*.cpp) \
 			$(wildcard ./imgui-1.89.9/backends/imgui_impl_opengl3.cpp ./imgui-1.89.9/backends/imgui_impl_sdl2.cpp)
 # SRC_LIN_C   = ./nativefiledialog/src/nfd_common.c ./nativefiledialog/src/nfd_gtk.c
 # SRC_LIN_CPP = $(wildcard ./src/*.cpp) ./glad/src/glad.c ./imgui-1.89.9/imgui.cpp ./imgui-1.89.9/imgui_demo.cpp ./imgui-1.89.9/imgui_draw.cpp ./imgui-1.89.9/imgui_tables.cpp ./imgui-1.89.9/imgui_widgets.cpp ./imgui-1.89.9/backends/imgui_impl_opengl3.cpp ./imgui-1.89.9/backends/imgui_impl_sdl2.cpp   -lSDL2 -ldl -lgtk-3 -lgdk-3
@@ -57,57 +57,6 @@ run_macos_arm: bundle_macos_arm
 #	open ./bin/$(OUT).app
 	./bin/$(OUT).app/Contents/MacOS/$(OUT)
 
-# %.macosx64.o: %.c
-# 	$(C) -arch x86_64 $(IFR) -c $< -o $@ -g
-# %.macosx64.o: %.m
-# 	$(C) -arch x86_64 $(IFR) -c $< -o $@ -g
-# %.macosx64.o: %.cpp
-# 	$(CC) -arch x86_64 -std=c++17 $(IFR) -c $< -o $@ -g
-# link_macos_x64: $(MACOSX64OBJ)
-# 	$(CC) -arch x86_64 $(MACOSX64OBJ) -o $(OUT) $(IFR)
-# debug_macos_x64: $(MACOSX64OBJ)
-# 	$(CC) -arch x86_64 $(MACOSX64OBJ) -o $(OUT) $(IFR) -g -O0
-# bundle_macos_x64: link_macos_x64
-# 	mkdir -p "./bin/$(OUT).app"/Contents/{MacOS,Frameworks,Resources}
-# 	cp -R "$(SDL)" "./bin/$(OUT).app/Contents/Frameworks/"
-# 	cp Info.plist "./bin/$(OUT).app/Contents/"
-# 	cp ./$(OUT) "./bin/$(OUT).app/Contents/MacOS/$(OUT)"
-# 	cp mod2frag.icns "./bin/$(OUT).app/Contents/Resources/"
-# 	cp -r ./shaderfiles "./bin/$(OUT).app/Contents/Resources/"
-# 	cp vertex_shader.glsl "./bin/$(OUT).app/Contents/Resources/"
-# run_macos_x64: bundle_macos_x64
-# 	open ./bin/$(OUT).app
-
-# %.win64.o: %.c
-# 	$(WINCC) -I $(MINGW_INCLUDE) $(INCLUDE) -c $< -o $@ -g
-# %.win64.o: %.cpp
-# 	$(WINCC) -std=c++17 -I $(MINGW_INCLUDE) $(INCLUDE) -c $< -o $@ -g
-# link_win_x64: $(WINX64OBJ)
-# 	$(WINCC) $(WINX64OBJ) -o ./bin/$(OUT) -L $(MINGW_LIB) \
-# 	-static-libgcc -static-libstdc++ \
-# 	-Wl,-Bstatic -lstdc++ -lwinpthread -lSDL2main -lSDL2 -Wl,-Bdynamic \
-# 	-lglu32 -lopengl32 -lwinmm -lole32 -loleaut32 -limm32 -luuid \
-# 	-mwindows -lsetupapi -lversion -lcfgmgr32 \
-# 	 $(INCLUDE) 
-# bundle_win_x64: link_win_x64
-# 	mkdir -p "./bin/$(OUT)-win"
-# #	cp -r "$(MINGW_PATH)/bin/SDL2.dll" "./bin/$(OUT)-win/"
-# #	cp -r "$(MINGW_PATH)/bin/libstdc++-6.dll" "./bin/$(OUT)-win/"
-# 	cp "./bin/$(OUT).exe" "./bin/$(OUT)-win/"
-# 	cp -r ./shaderfiles "./bin/$(OUT)-win/"
-# 	cp vertex_shader.glsl "./bin/$(OUT)-win/"
-# 	zip -r "./bin/$(OUT)-win.zip" "./bin/$(OUT)-win"
-# # -l SDL2_image
-
-# %.linx64.o: %.c
-# 	$(C) $(INCLUDE) $(INCLUDEADDLINUX) -c $< -o $@ -v
-# bin_linux_x64: $(LINX64OBJ)
-# 	$(CC) -std=c++17 $(SRC_LIN_CPP) $(LINX64OBJ) -o $(OUT) -ldl $(INCLUDE) $(INCLUDEADDLINUX) -v
-# debug_linux_x64: $(LINX64OBJ)
-# 	$(CC) -std=c++17 $(SRC_LIN_CPP) $(LINX64OBJ) -o $(OUT) -ldl $(INCLUDE) $(INCLUDEADDLINUX) -v -g -O0
-# run_linux_x64: bin_linux_x64
-# 	./$(OUT)
-
 clean:
 	rm -f $(OBJ) $(OUT)
 	rm -rf ./bin/*
@@ -122,15 +71,13 @@ clean:
 RPI_OUT = anwesenheit
 RPI_CC  = g++
 
-RPI_SRC_C    = $(wildcard ./*.c) ./glad/src/glad.c
-RPI_SRC_CPP  = $(wildcard ./*.cpp) $(wildcard ./imgui-1.89.9/*.cpp) \
+RPI_SRC_C    = $(wildcard ./*.c) $(wildcard ./src/*.c) ./glad/src/glad.c
+RPI_SRC_CPP  = $(wildcard ./*.cpp) $(wildcard ./src/*.cpp) $(wildcard ./imgui-1.89.9/*.cpp) \
             $(wildcard ./imgui-1.89.9/backends/imgui_impl_opengl3.cpp ./imgui-1.89.9/backends/imgui_impl_sdl2.cpp)
 RPI_OBJ      = $(RPI_SRC_C:.c=.o) $(RPI_SRC_CPP:.cpp=.o)
 
 RPI_CFLAGS   = $(shell sdl2-config --cflags) -I./glad/include -I./imgui-1.89.9 -I./imgui-1.89.9/backends -D__UNIX__
 RPI_LDFLAGS  = $(shell sdl2-config --libs) -ldl -lpthread -lcurl
-
-# .PHONY: all clean
 
 rpi_all: $(RPI_OUT)
 
@@ -142,6 +89,3 @@ rpi_all: $(RPI_OUT)
 
 $(RPI_OUT): $(RPI_OBJ)
 	$(RPI_CC) -o $(RPI_OUT) $(RPI_OBJ) $(RPI_LDFLAGS)
-
-# clean:
-# 	rm -f $(RPI_OBJ) $(RPI_OUT)
