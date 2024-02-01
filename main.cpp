@@ -146,15 +146,15 @@ int main() {
     bool ret = LoadTextureFromFile("./img/circle-r.png", &circle_r, &my_image_width, &my_image_height);
     // IM_ASSERT(ret);
     std::cout << "LoadTextureFromFile ./img/circle-r.png returned " << ret << std::endl;
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     ret = LoadTextureFromFile("./img/circle-g.png", &circle_g, &my_image_width, &my_image_height);
     // IM_ASSERT(ret);
     std::cout << "LoadTextureFromFile ./img/circle-g.png returned " << ret << std::endl;
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     ret = LoadTextureFromFile("./img/circle-o.png", &circle_o, &my_image_width, &my_image_height);
     // IM_ASSERT(ret);
     std::cout << "LoadTextureFromFile ./img/circle-o.png returned " << ret << std::endl;
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
 
 
     // style
