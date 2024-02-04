@@ -71,16 +71,25 @@ std::string formatUptime(uint64_t seconds) {
     uint64_t secs = seconds % 60;
     char buffer[80];
     // sprintf(buffer, "Uptime: %llu d %llu h %llu m %llu s", days, hours, minutes, secs);
-    snprintf(buffer, sizeof(buffer), "Uptime: %llu d %llu h %llu m %llu s", days, hours, minutes, secs);
+    snprintf(buffer, sizeof(buffer), "Uptime: %llud %lluh %llum %llus", days, hours, minutes, secs);
     return std::string(buffer);
 }
 
 std::string format_timer(int seconds) {
-    uint64_t hours = (seconds % 86400) / 3600;
-    uint64_t minutes = (seconds % 3600) / 60;
-    uint64_t secs = seconds % 60;
+    bool is_negative = seconds < 0;
+    uint64_t abs_seconds = std::abs(seconds);  // Convert to absolute value for calculation
+
+    uint64_t hours = (abs_seconds % 86400) / 3600;
+    uint64_t minutes = (abs_seconds % 3600) / 60;
+    uint64_t secs = abs_seconds % 60;
+
     char buffer[80];
-    snprintf(buffer, sizeof(buffer), "Verbl. Anwesenh.: %llu h %llu m %llu s", hours, minutes, secs);
+    if (is_negative) {
+        snprintf(buffer, sizeof(buffer), "Verbl. Anwesenh.: - %lluh %llum %llus", hours, minutes, secs);
+    } else {
+        snprintf(buffer, sizeof(buffer), "Verbl. Anwesenh.: %lluh %llum %llus", hours, minutes, secs);
+    }
+    
     return std::string(buffer);
 }
 
@@ -130,9 +139,6 @@ int main() {
     // Setup Platform/Renderer bindings
     ImGui_ImplSDL2_InitForOpenGL(window, gl_context);
     ImGui_ImplOpenGL3_Init("#version 150");
-
-    // variables for app
-    bool transmit_duration = false;
 
     // Automatic connection test every minute
     autoConnectionTestThread = std::thread(auto_test_connection, &online);
@@ -227,17 +233,20 @@ int main() {
 
             if (!online) {
                 ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
-            } else if (timer_active) {
+            } else if (timer_active && !countup_mode) {
                 ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
             } else {
                 ImGui::Image((void*)(intptr_t)circle_o, ImVec2(16, 16));
             }
             ImGui::NextColumn();
             if (online) {
-                if (std::string(phrase_is_present) == "zu") {  // TODO unify
+                if (countup_mode)  // count-up mode
+                {   phrase_complete_tmp = "Büro noch " + std::to_string(abs(hour_counter)) + " bis " + 
+                        std::to_string(abs(hour_counter - 1)) + " Stunden " + std::string(phrase_is_present);
+                } else if (std::string(phrase_is_present) == "zu") {  // TODO unify
                     phrase_complete_tmp = "Büro aktuell " + std::string(phrase_is_present);
-                } else if (transmit_duration) {
-                    phrase_complete_tmp = "Büro noch " + std::to_string(hour_counter) + " - " + 
+                } else if (transmit_duration) {  // prognose
+                    phrase_complete_tmp = "Büro noch " + std::to_string(hour_counter) + " bis " + 
                         std::to_string(hour_counter + 1) + " Stunden " + std::string(phrase_is_present);
                 } else {
                     phrase_complete_tmp = "Büro aktuell " + std::string(phrase_is_present);
@@ -278,25 +287,34 @@ int main() {
 
             ImGui::SameLine(0.0f, spacing);  // TODO: finetune layout
             if (ImGui::ArrowButton("##left", ImGuiDir_Down)) { 
-                if (hour_counter > 0) { // this is just the hour_counter, not the remaining time
+                // modify remaining time
+                // countdown mode
+                if (seconds_remaining > 3600) {  // TODO seconds_remaining atomic
                     hour_counter--; 
-                    // modify remaining time
-                    if (seconds_remaining > 3600) {  // TODO seconds_remaining atomic
-                        seconds_remaining -= 3600;
-                    }
-                    // Start the timer in a separate thread
-                    // If a timer thread is already running, don't start a new one
-                    // if (!timerThread.joinable()) {
-                    //     // timer_active = false;
-                    //     timerThread = std::thread(timer_start);
-                    // }
-                    
-                    // 
+                    seconds_remaining -= 3600;
                 }
-                else {
-                    // "leave room" call here if hour_counter == 0
-                    hour_counter = 0;
-                    seconds_remaining = 0;  // timer_end() will be called, doesn't hurt
+                // reset countdown
+                else if (seconds_remaining > 0 && seconds_remaining <= 3600) {
+                    hour_counter = 0; 
+                    seconds_remaining = 0;
+                    countup_mode = false;  // for extra safety
+                    timer_active = false;
+                }
+                // count-up mode
+                else if (seconds_remaining <= 0 && transmit_duration) {
+                    hour_counter--; 
+                    seconds_remaining -= 3600;
+                    countup_mode = true;
+                    timer_active = true;
+                    // Start a new timer thread if there is none running yet or 
+                    //      if the previous one has finished
+                    if (is_thread_completed) {
+                        if (timerThread.joinable()) {
+                            timerThread.detach();  // Detach the thread if it is still running
+                        }
+                        is_thread_completed = false;  // Reset the flag
+                        timerThread = std::thread(timer_start);  // Start a new timer
+                    }
                 }
             }
 
@@ -305,7 +323,8 @@ int main() {
 
             ImGui::SameLine(250.0f, spacing);    // TODO: finetune layout
             if (ImGui::ArrowButton("##right", ImGuiDir_Up)) { 
-                if (hour_counter < 24) {
+                if (seconds_remaining >= 0 && seconds_remaining < 24 * 3600) {  
+                    countup_mode = false;  // for extra safety
                     hour_counter++; 
                     // Activate timer (needed when seconds_remaining == 0)
                     timer_active = true;
@@ -319,6 +338,18 @@ int main() {
                         is_thread_completed = false;  // Reset the flag
                         timerThread = std::thread(timer_start);  // Start a new timer
                     }
+                }
+                // count-up mode reset
+                else if (seconds_remaining >= -3600 && seconds_remaining < 0) {
+                    hour_counter = 0; 
+                    seconds_remaining = 0;
+                    countup_mode = false;
+                    timer_active = false;
+                }
+                // count-up mode shorten remaining time
+                else if (seconds_remaining < -3600) {
+                    hour_counter++; 
+                    seconds_remaining += 3600;
                 }
             }
 
@@ -403,6 +434,7 @@ int main() {
 
             ImGui::Spacing();
             ImGui::TextWrapped(format_timer(seconds_remaining).c_str());
+            ImGui::TextWrapped("Abwesenheitsmodus: %s", countup_mode ? "aktiv" : "inaktiv");
             ImGui::Spacing();
             ImGui::Separator();
 

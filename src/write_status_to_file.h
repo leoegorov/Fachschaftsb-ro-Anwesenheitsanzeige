@@ -94,7 +94,7 @@ void send_telegram_message(const std::string& message) {  // TODO: duplicate che
 }
 
 void send_spaceapi_message() {
-    std::string state_open = timer_active ? "true" : "false";
+    std::string state_open = (timer_active && !countup_mode) ? "true" : "false";
     
     std::string json = R"({
     "api": "0.13",
