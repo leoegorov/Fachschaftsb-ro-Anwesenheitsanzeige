@@ -44,12 +44,17 @@ void timer_start() {
             phrase_is_present = "zu";  // for extra safety
             seconds_remaining++;
             // end count-up timer when transmit_duration is turned off
-            if (transmit_duration == false) {
+            // or when seconds_remaining is at least 0
+            if (transmit_duration == false || seconds_remaining >= 0) {
                 timer_end();
             }
         } else {
             phrase_is_present = "offen";  // for extra safety
             seconds_remaining--;
+            // end count-up timer wseconds_remaining is max 0
+            if (seconds_remaining <= 0) {
+                timer_end();
+            }
         }
 
         // Output the time remaining
@@ -60,10 +65,6 @@ void timer_start() {
         hour_counter = seconds_remaining / 3600;
         // std::cout << "Hour counter now at " << hour_counter << std::endl;
     }
-
-    // After countdown or count-up has ended
-    // Call the function
-    timer_end();
 }
 
 // Callback function:
