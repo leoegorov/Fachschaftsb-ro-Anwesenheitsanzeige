@@ -14,3 +14,5 @@ imgui.ini
 main.macosarm.o
 imgui.ini
 anwesenheit_status.txt
+telegram_invitation*
+**/telegram_credentials*

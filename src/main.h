@@ -167,6 +167,10 @@ int main() {
     style.FrameRounding = 3.0f;
     style.ScrollbarSize = 20.0f;
 
+    // Init targets
+    // read telegram bot token and chat id from file
+    init_telegram();
+
     // Main loop
     bool done = false;
     while (!done) {

@@ -6,10 +6,36 @@
 
 std::string previous_status;
 
-void send_telegram_message(const std::string& message);
-std::string botToken = "6506158719:AAHVoZDyCWITKIxQEXxC_UEWd_P3JxWCq7E";
-std::string chatID = "-1002081111741";
 void send_spaceapi_message();
+void send_telegram_message(const std::string& message);
+std::string chat_id;
+std::string bot_token;
+
+
+void init_telegram() {
+
+    // Open the file
+    std::ifstream file("telegram_credentials");
+
+    // Check if the file is open
+    if (file.is_open()) {
+        // Read the first line
+        if (std::getline(file, chat_id)) {
+            std::cout << "Telegram chat id: " << chat_id << std::endl;
+        }
+
+        // Read the second line
+        if (std::getline(file, bot_token)) {
+            std::cout << "Telegram bot token: " << bot_token << std::endl;
+        }
+
+        // Close the file
+        file.close();
+    } else {
+        std::cerr << "Unable to open the file" << std::endl;
+    }
+
+}
 
 void write_status(std::string status) {  // TODO: duplicate check earlier
     if (previous_status == status) {
@@ -53,7 +79,7 @@ void write_status(std::string status) {  // TODO: duplicate check earlier
 void send_telegram_message(const std::string& message) {  // TODO: duplicate check earlier
     CURL *curl = curl_easy_init();
     if(curl) {
-        std::string url = "https://api.telegram.org/bot" + botToken + "/sendMessage?chat_id=" + chatID + "&text=" + curl_easy_escape(curl, message.c_str(), message.length());
+        std::string url = "https://api.telegram.org/bot" + bot_token + "/sendMessage?chat_id=" + chat_id + "&text=" + curl_easy_escape(curl, message.c_str(), message.length());
         std::cout << "Sending message to Telegram: " << url << std::endl;
         curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
         curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
