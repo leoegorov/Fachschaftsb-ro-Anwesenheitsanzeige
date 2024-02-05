@@ -10,13 +10,13 @@
 ![Anwesenheits-Automat](./anwesenheit_automat.jpg)
 
 ## Build + Installation auf Raspberry Pi
-* git clone https://gitlab.com/flego/anwesenheit
+* git clone https://git.fs.lmu.de/GAF/anwesenheit
 * cd anwesenheit
 * make rpi_all
 * export DISPLAY=:0
 * ./anwesenheit &
 
 ## Build + Installation auf MacOS
-* git clone https://gitlab.com/flego/anwesenheit
+* git clone https://git.fs.lmu.de/GAF/anwesenheit
 * cd anwesenheit
 * make
