@@ -41,6 +41,7 @@ bool online = true;
 std::string phrase_complete_tmp;
 static const char* phrase_complete = "Büro aktuell zu";
 static const char* phrase_complete_previous = "Büro aktuell zu";
+bool show_blackscreen = false;
 
 #ifdef __UNIX__
 uint64_t getSystemUptime() {
@@ -457,22 +458,23 @@ int main() {
             ImGui::Spacing();
             float availableWidth = ImGui::GetContentRegionAvail().x;
             if (ImGui::Button("Zurück", ImVec2(availableWidth, 80))) { 
-		    ImGui::CloseCurrentPopup(); 
+		        ImGui::CloseCurrentPopup(); 
 	        }
-            if (ImGui::Button("Bildschirm dimmen", ImVec2(availableWidth, 80))) { 
-		    ImGui::CloseCurrentPopup(); 
+            if (ImGui::Button("Bildschirm dimmen", ImVec2(availableWidth, 80))) {
+                system("xset dpms force standby");
+                ImGui::CloseCurrentPopup(); 
 	        }
             if (ImGui::Button("Neustart", ImVec2(availableWidth, 80))) { 
-		    ImGui::CloseCurrentPopup(); 
-		    // Call the shutdown command
-                    system("sudo shutdown -r now");
-                    return 0;
+		        // ImGui::CloseCurrentPopup(); 
+		        // Call the shutdown command
+                system("sudo shutdown -r now");
+                return 0;
 	         }
             if (ImGui::Button("Ausschalten", ImVec2(availableWidth, 80))) { 
-		    // ImGui::CloseCurrentPopup(); 
-                    // Call the shutdown command
-                    system("sudo shutdown now");
-                    return 0;
+		        // ImGui::CloseCurrentPopup(); 
+                // Call the shutdown command
+                system("sudo shutdown now");
+                return 0;
 	        }
             ImGui::EndPopup();
         }
