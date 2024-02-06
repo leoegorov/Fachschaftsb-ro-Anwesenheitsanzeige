@@ -150,17 +150,11 @@ int main() {
     GLuint circle_g = 0;
     GLuint circle_o = 0;
     bool ret = LoadTextureFromFile("./img/circle-r.png", &circle_r, &my_image_width, &my_image_height);
-    // IM_ASSERT(ret);
-    std::cout << "LoadTextureFromFile ./img/circle-r.png returned " << ret << std::endl;
-    std::this_thread::sleep_for(std::chrono::seconds(1));
+    IM_ASSERT(ret);
     ret = LoadTextureFromFile("./img/circle-g.png", &circle_g, &my_image_width, &my_image_height);
-    // IM_ASSERT(ret);
-    std::cout << "LoadTextureFromFile ./img/circle-g.png returned " << ret << std::endl;
-    std::this_thread::sleep_for(std::chrono::seconds(1));
+    IM_ASSERT(ret);
     ret = LoadTextureFromFile("./img/circle-o.png", &circle_o, &my_image_width, &my_image_height);
-    // IM_ASSERT(ret);
-    std::cout << "LoadTextureFromFile ./img/circle-o.png returned " << ret << std::endl;
-    std::this_thread::sleep_for(std::chrono::seconds(1));
+    IM_ASSERT(ret);
 
 
     // style
@@ -176,7 +170,7 @@ int main() {
     style.Colors[ImGuiCol_FrameBg] = ImVec4(0.26f, 0.59f, 0.98f, 0.4f); // Transparent
     style.Colors[ImGuiCol_FrameBgHovered] = ImVec4(0.26f, 0.59f, 0.98f, 0.6f); // Slightly visible on hover
     style.Colors[ImGuiCol_FrameBgActive] = ImVec4(0.06f, 0.53f, 0.98f, 0.4f); // More visible when active
-    style.Colors[ImGuiCol_CheckMark] = ImVec4(1.0f, 1.0f, 1.0f, 1.00f);
+    style.Colors[ImGuiCol_CheckMark] = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
 
     // Init targets
     // read telegram bot token and chat id from file
