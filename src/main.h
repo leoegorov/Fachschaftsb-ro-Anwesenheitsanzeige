@@ -244,7 +244,7 @@ int main() {
                 {   phrase_complete_tmp = "Büro noch " + std::to_string(abs(hour_counter)) + " bis " + 
                         std::to_string(abs(hour_counter - 1)) + " Stunden " + std::string(phrase_is_present);
                 } else if (std::string(phrase_is_present) == "zu") {  // TODO unify
-                    phrase_complete_tmp = "Büro aktuell " + std::string(phrase_is_present) + "  .............";
+                    phrase_complete_tmp = "Büro aktuell " + std::string(phrase_is_present);
                 } else if (transmit_duration) {  // prognose
                     phrase_complete_tmp = "Büro noch " + std::to_string(hour_counter) + " bis " + 
                         std::to_string(hour_counter + 1) + " Stunden " + std::string(phrase_is_present);
@@ -269,7 +269,13 @@ int main() {
             phrase_complete_previous = phrase_complete;
             // }
 
-            ImGui::TextWrapped(phrase_complete); ImGui::NextColumn();
+            // two lines live status on monitor at least
+            if (std::string(phrase_is_present) == "zu" && !countup_mode) {
+                std::string complete_phrase_with_dots = std::string(phrase_complete) + "  .............";
+                ImGui::TextWrapped(complete_phrase_with_dots.c_str());
+            } else {
+                ImGui::TextWrapped(phrase_complete); ImGui::NextColumn();
+            }
 
             ImGui::Columns(1);
             ImGui::Spacing();
@@ -461,6 +467,7 @@ int main() {
 		        ImGui::CloseCurrentPopup(); 
 	        }
             if (ImGui::Button("Bildschirm dimmen", ImVec2(availableWidth, 80))) {
+                show_blackscreen = true;
                 system("xset dpms force standby");
                 ImGui::CloseCurrentPopup(); 
 	        }
