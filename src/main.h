@@ -172,6 +172,11 @@ int main() {
     style.ItemInnerSpacing = ImVec2(6, 14);  // TODO: finetune layout
     style.FrameRounding = 3.0f;
     style.ScrollbarSize = 20.0f;
+    // TODO: unify frame colors with theme colors
+    style.Colors[ImGuiCol_FrameBg] = ImVec4(0.26f, 0.59f, 0.98f, 0.4f); // Transparent
+    style.Colors[ImGuiCol_FrameBgHovered] = ImVec4(0.26f, 0.59f, 0.98f, 0.6f); // Slightly visible on hover
+    style.Colors[ImGuiCol_FrameBgActive] = ImVec4(0.06f, 0.53f, 0.98f, 0.4f); // More visible when active
+    style.Colors[ImGuiCol_CheckMark] = ImVec4(1.0f, 1.0f, 1.0f, 1.00f);
 
     // Init targets
     // read telegram bot token and chat id from file
