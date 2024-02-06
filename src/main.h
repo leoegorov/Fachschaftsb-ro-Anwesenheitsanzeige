@@ -41,7 +41,7 @@ bool online = true;
 std::string phrase_complete_tmp;
 static const char* phrase_complete = "Büro aktuell zu";
 static const char* phrase_complete_previous = "Büro aktuell zu";
-bool show_blackscreen = false;
+bool screen_off = false;
 
 #ifdef __UNIX__
 uint64_t getSystemUptime() {
@@ -444,6 +444,28 @@ int main() {
         }
 
         // energy options
+        if (screen_off) {
+            system("xset dpms force standby");
+            ImGui::OpenPopup("Bildschirm aus");
+        }
+        if (ImGui::BeginPopupModal("Bildschirm aus", NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove  | ImGuiWindowFlags_NoResize)) {
+            ImGui::SetWindowPos(ImVec2(0, 0), ImGuiCond_Once);  // Make this window full screen  // TODO: remove once
+            ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y), ImGuiCond_Once);  // TODO: remove once
+
+            ImGui::Spacing();
+            ImGui::TextWrapped("Der Bildschrim ist ausgeschaltet.");
+            ImGui::Spacing();
+
+            ImGui::Separator();
+
+            ImGui::Spacing();
+            float availableWidth = ImGui::GetContentRegionAvail().x;
+            if (ImGui::Button("Bildschirm einschalten", ImVec2(availableWidth, 320))) { 
+                screen_off = false;
+                ImGui::CloseCurrentPopup(); 
+            }
+            ImGui::EndPopup();
+        }
         ImGui::SetNextWindowBgAlpha(1.0f);  // TODO: remove white edge
         if (ImGui::BeginPopupModal("Energieoptionen", NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove  | ImGuiWindowFlags_NoResize)) {
             ImGui::SetWindowPos(ImVec2(0, 0), ImGuiCond_Once);  // Make this window full screen  // TODO: remove once
@@ -461,7 +483,7 @@ int main() {
 		        ImGui::CloseCurrentPopup(); 
 	        }
             if (ImGui::Button("Bildschirm dimmen", ImVec2(availableWidth, 80))) {
-                system("xset dpms force standby");
+                screen_off = true;
                 ImGui::CloseCurrentPopup(); 
 	        }
             if (ImGui::Button("Neustart", ImVec2(availableWidth, 80))) { 
