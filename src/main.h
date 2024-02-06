@@ -489,7 +489,7 @@ int main() {
 		        ImGui::CloseCurrentPopup(); 
 	        }
             if (ImGui::Button("Bildschirm dimmen", ImVec2(availableWidth, 80))) {
-                show_blackscreen = true;
+                screen_off = true;
                 system("xset dpms force standby");
                 ImGui::CloseCurrentPopup(); 
 	        }
