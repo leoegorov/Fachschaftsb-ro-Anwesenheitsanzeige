@@ -244,7 +244,7 @@ int main() {
                 {   phrase_complete_tmp = "Büro noch " + std::to_string(abs(hour_counter)) + " bis " + 
                         std::to_string(abs(hour_counter - 1)) + " Stunden " + std::string(phrase_is_present);
                 } else if (std::string(phrase_is_present) == "zu") {  // TODO unify
-                    phrase_complete_tmp = "Büro aktuell " + std::string(phrase_is_present);
+                    phrase_complete_tmp = "Büro aktuell " + std::string(phrase_is_present) + "  .............";
                 } else if (transmit_duration) {  // prognose
                     phrase_complete_tmp = "Büro noch " + std::to_string(hour_counter) + " bis " + 
                         std::to_string(hour_counter + 1) + " Stunden " + std::string(phrase_is_present);
