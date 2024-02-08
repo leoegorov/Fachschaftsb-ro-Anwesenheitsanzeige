@@ -253,7 +253,7 @@ int main() {
                 }
                 
             } else {
-                phrase_complete_tmp = "Keine Verbind. zum Server,\nsiehe System > Statistiken";
+                phrase_complete_tmp = "Offline, siehe \nSystem > Info";
             }
             
             phrase_complete = phrase_complete_tmp.c_str();
@@ -384,9 +384,9 @@ int main() {
         if (ImGui::CollapsingHeader("System"))
         {
             ImGui::Spacing();
-            if (ImGui::Button("Statistiken")) {
+            if (ImGui::Button("Info", ImVec2(100, 0))) {
                 // ImGui::SetNextWindowBgAlpha(1.0f);
-                ImGui::OpenPopup("Statistiken");
+                ImGui::OpenPopup("Info");
             }
             ImGui::SameLine(0.0f, 25.0f);
             if (ImGui::Button("Energieoptionen")) {
@@ -402,7 +402,7 @@ int main() {
         // additional (modal) windows
         // stats
         ImGui::SetNextWindowBgAlpha(1.0f);  // TODO: remove white edge
-        if (ImGui::BeginPopupModal("Statistiken", NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize)) {
+        if (ImGui::BeginPopupModal("Info", NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize)) {
             ImGui::SetWindowPos(ImVec2(0, 0), ImGuiCond_Once);  // Make this window full screen  // TODO: remove once
             ImGui::SetWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y), ImGuiCond_Once);  // TODO: remove once
 
@@ -420,7 +420,33 @@ int main() {
             
             ImGui::Separator();
             ImGui::Spacing();
-            ImGui::TextWrapped("HTTP Response from Telegram server:");
+
+            ImGui::TextWrapped("HTTP Responses:");
+
+            // ImGui::TextWrapped("HTTP Response from \nfs.lmu.de/:");
+            if (http_response_code_fs > 0 && http_response_code_fs < 400) {
+                ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
+                
+            } else { 
+                ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
+            }
+            ImGui::SameLine(0.0f, 15.0f);
+            ImGui::TextWrapped("%d", http_response_code_fs);
+            ImGui::SameLine(0.0f, 15.0f);
+            ImGui::TextWrapped("fs.lmu.de");
+
+            // ImGui::TextWrapped("HTTP Response from \nisar.fs.lmu.de/:");
+            if (http_response_code_isar > 0 && http_response_code_isar < 400) {
+                ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));   
+            } else { 
+                ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
+            }
+            ImGui::SameLine(0.0f, 15.0f);
+            ImGui::TextWrapped("%d", http_response_code_isar);
+            ImGui::SameLine(0.0f, 15.0f);
+            ImGui::TextWrapped("isar.fs.lmu.de");
+
+            // ImGui::TextWrapped("HTTP Response from Telegram server:");
             if (http_response_code_telegram > 0 && http_response_code_telegram < 400) {
                 ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
                 // online = true;
@@ -430,36 +456,29 @@ int main() {
             }
             ImGui::SameLine(0.0f, 15.0f);
             ImGui::TextWrapped("%d", http_response_code_telegram);
-
-            ImGui::TextWrapped("HTTP Response from \nfs.lmu.de/:");
-            if (http_response_code_fs > 0 && http_response_code_fs < 400) {
-                ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
-                
-            } else { 
-                ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
-            }
             ImGui::SameLine(0.0f, 15.0f);
-            ImGui::TextWrapped("%d", http_response_code_fs);
+            ImGui::TextWrapped("Telegram server");
 
-            ImGui::TextWrapped("HTTP Response from \nisar.fs.lmu.de/:");
-            if (http_response_code_isar > 0 && http_response_code_isar < 400) {
-                ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
-                
+            // ImGui::Spacing();
+
+            if (http_response_code_telegram > 0 && http_response_code_telegram < 400) {
+                // ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
+                // ImGui::SameLine(0.0f, 30.0f);
+                // ImGui::TextWrapped("Bot schreibt Status");
             } else { 
-                ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
-            }
-            ImGui::SameLine(0.0f, 15.0f);
-            ImGui::TextWrapped("%d", http_response_code_isar);
-
-            if (http_response_code_telegram > 299) {
+                // ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
+                // ImGui::SameLine(0.0f, 60.0f);
+                // ImGui::TextWrapped("Bot schreibt nicht");
                 ImGui::Spacing();
-                ImGui::TextWrapped("Es kann keine Verbindung zu Telegram hergestellt werden oder der Bot hat nicht die erforderlichen Schreibrechte");
+                ImGui::TextWrapped("Der Telegram Bot hatte zuletzt nicht die erforderlichen Schreibrechte im Channel.");
             }
 
+
             ImGui::Spacing();
 
-            ImGui::TextWrapped("Die Datenübertragung erfolgt an Telegram und an hund.fs.lmu.de");
+            ImGui::TextWrapped("Die Datenübertragung erfolgt an Telegram und an fs.lmu.de");
             ImGui::Spacing();
+
             // if (ImGui::Button("Cache leeren", ImVec2(160, 0))) {
             //     http_response_code_wiki = 0;
             //     http_response_code_b038 = 0;
@@ -467,16 +486,16 @@ int main() {
             // }
             // std::cout << "HTTP response from wikipedia:  " << http_response_code;
 
-            if (online) {
-                ImGui::Spacing();
-                ImGui::Separator();
+            // if (online) {
+            // ImGui::Spacing();
+            ImGui::Separator();
 
-                ImGui::Spacing();
-                ImGui::TextWrapped(format_timer(seconds_remaining).c_str());
-                ImGui::TextWrapped("Abwesenheitsmodus: %s", countup_mode ? "aktiv" : "inaktiv");
-                ImGui::Spacing();
-                ImGui::Separator();
-            }
+            ImGui::Spacing();
+            ImGui::TextWrapped(format_timer(seconds_remaining).c_str());
+            ImGui::TextWrapped("Abwesenheitsmodus: %s", countup_mode ? "aktiv" : "inaktiv");
+            ImGui::Spacing();
+            ImGui::Separator();
+            // }
 
             ImGui::Spacing();
             if (ImGui::Button("Zurück", ImVec2(120, 0))) { ImGui::CloseCurrentPopup(); }

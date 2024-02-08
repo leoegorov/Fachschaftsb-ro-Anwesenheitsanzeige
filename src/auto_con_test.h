@@ -60,6 +60,11 @@ void auto_test_connections() {
     test_connection("https://api.telegram.org", &response_code);
     std::cout << "Auto api.telegram.org connection test response code: " << response_code << std::endl;
     http_response_code_telegram = response_code;
+    if (http_response_code_telegram >= 200 && http_response_code_telegram < 400) {
+        online = true;
+    } else {
+        online = false;
+    }
 
     // Sleep for 60 seconds
     std::this_thread::sleep_for(std::chrono::seconds(60));
