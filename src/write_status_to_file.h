@@ -51,7 +51,7 @@ void write_status(std::string status) {  // TODO: duplicate check earlier
         send_telegram_message(status);  // TODO: duplicate check earlier
 
         // Send message to SpaceAPI        // TODO: move to main
-        send_spaceapi_message();
+        // send_spaceapi_message();      // unsused yet  TODO create a json url endpoint first
     }
 
     // Create an ofstream object for file writing

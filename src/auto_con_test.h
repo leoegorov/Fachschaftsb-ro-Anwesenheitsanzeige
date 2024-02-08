@@ -22,7 +22,7 @@ void test_connection(const char* url, int* response_code) {
 
         if (res == CURLE_OK) {
             long temp_response_code;
-            std::cout << url << " : " << temp_response_code << std::endl;  // debug
+            // std::cout << url << " : " << temp_response_code << std::endl;  // debug
             curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &temp_response_code);
             *response_code = static_cast<int>(temp_response_code);
         }
