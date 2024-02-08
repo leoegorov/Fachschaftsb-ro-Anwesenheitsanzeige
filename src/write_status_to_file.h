@@ -90,7 +90,7 @@ void send_telegram_message(const std::string& message) {  // TODO: duplicate che
         } else {
             long http_response_code;
             curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &http_response_code);
-            int http_response_code_telegram = static_cast<int>(http_response_code);  // Cast to int
+            http_response_code_telegram = static_cast<int>(http_response_code);  // Cast to int
             // std::cout << "HTTP response code: " << http_response_code_telegram << std::endl;
             if (http_response_code >= 200 && http_response_code < 400) {
                 online = true;
