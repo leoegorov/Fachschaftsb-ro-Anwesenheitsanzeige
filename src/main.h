@@ -211,7 +211,7 @@ int main() {
         if (ImGui::CollapsingHeader("Anwesenheit", ImGuiTreeNodeFlags_DefaultOpen))
         {
             ImGui::TextWrapped("Bestimme, wie lange noch der Status \"Büro aktuell "
-                "offen\" auf der GAF-Webseite öffentlich angezeigt werden soll.");
+                "offen\" öffentlich angezeigt werden soll.");
             ImGui::Spacing();
 
             ImGui::Separator();
@@ -367,6 +367,17 @@ int main() {
             ImGui::Spacing();
             ImGui::Checkbox(" Prognose anzeigen", &transmit_duration);
             ImGui::Spacing();
+            ImGui::Spacing();
+        }
+
+         if (ImGui::CollapsingHeader("Musik"))
+        {
+            ImGui::Spacing();
+            ImGui::TextWrapped("Anleitung unter https://gaf.fs.lmu.de/wiki/Handbuch/HowTo/Musik");
+            ImGui::Spacing();
+            if (ImGui::Button("Boxen via Bluetooth verbinden")) {
+                system("~/Desktop/start_music");
+            }
             ImGui::Spacing();
         }
 
