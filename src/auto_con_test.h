@@ -22,6 +22,7 @@ void test_connection(const char* url, int* response_code) {
 
         if (res == CURLE_OK) {
             long temp_response_code;
+            std::cout << url << " : " << temp_response_code << std::endl;  // debug
             curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &temp_response_code);
             *response_code = static_cast<int>(temp_response_code);
         }
@@ -45,7 +46,7 @@ void auto_test_connections() {
 
     // isar
     response_code = 0;
-    test_connection("https://isar.fs.lmu.de:6601", &response_code);
+    test_connection("http://isar.fs.lmu.de:6601", &response_code);
     std::cout << "Auto isar.fs.lmu.de connection test response code: " << response_code << std::endl;
     // if (response_code >= 200 && response_code < 400) {
     //     http_response_code_isar = true; 
