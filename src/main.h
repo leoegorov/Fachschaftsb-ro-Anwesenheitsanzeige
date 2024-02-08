@@ -33,11 +33,11 @@
 #include "write_status_to_file.h"
 
 
-int http_response_code_wiki = 0; 
-int http_response_code_b038 = 0;
+// int http_response_code_telegram = 0; 
+// int http_response_code_isar = 0;
 std::thread timerThread;
 std::thread autoConnectionTestThread;
-bool online = true;
+// bool online = true;
 std::string phrase_complete_tmp;
 static const char* phrase_complete = "Büro aktuell zu";
 static const char* phrase_complete_previous = "Büro aktuell zu";
@@ -141,8 +141,8 @@ int main() {
     ImGui_ImplSDL2_InitForOpenGL(window, gl_context);
     ImGui_ImplOpenGL3_Init("#version 150");
 
-    // Automatic connection test every minute
-    autoConnectionTestThread = std::thread(auto_test_connection, &online);
+    // Automatic connection test to hund and isar every minute
+    autoConnectionTestThread = std::thread(auto_test_connections);
 
     // Load images
     int my_image_width = 16;
@@ -411,40 +411,53 @@ int main() {
             std::string uptimeStr = formatUptime(uptime);
             ImGui::Text("%s", uptimeStr.c_str());
             ImGui::Spacing();
-            if (ImGui::Button("Verbindungstest", ImVec2(160,0))) { 
-                    test_connection("https://wikipedia.org", &http_response_code_wiki);
-                    test_connection("https://fs.lmu.de/", &http_response_code_b038);  // TODO
+            // if (ImGui::Button("Verbindungstest", ImVec2(160,0))) { 
+                    // test_connection("https://wikipedia.org", &http_response_code_wiki);
+                    // test_connection("https://fs.lmu.de/", &http_response_code_b038);  // TODO
+            // }
+            // if (http_response_code_wiki > 0 || http_response_code_b038 > 0) {
+            // if (http_response_code_telegram > 0) {
+            
+            ImGui::TextWrapped("HTTP Response from Telegram server:");
+            if (http_response_code_telegram > 0 && http_response_code_telegram < 400) {
+                ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
+                // online = true;
+            } else { 
+                ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
+                // online = false;
             }
-            if (http_response_code_wiki > 0 || http_response_code_b038 > 0) {
-                ImGui::TextWrapped("HTTP Response from \nwikipedia.org:");
-                if (http_response_code_wiki > 0 && http_response_code_wiki < 400) {
-                    ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
-                } else { 
-                    ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
-                }
-                ImGui::SameLine(0.0f, 15.0f);
-                ImGui::TextWrapped("%d", http_response_code_wiki);
+            ImGui::SameLine(0.0f, 15.0f);
+            ImGui::TextWrapped("%d", http_response_code_telegram);
 
-                ImGui::TextWrapped("HTTP Response from \nfs.lmu.de/:");
-                if (http_response_code_b038 > 0 && http_response_code_b038 < 400) {
-                    ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
-                    online = true;
-                } else { 
-                    ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
-                    online = false;
-                }
-                ImGui::SameLine(0.0f, 15.0f);
-                ImGui::TextWrapped("%d", http_response_code_b038);
-
-                ImGui::Spacing();
-
-                ImGui::TextWrapped("Die Datenübertragung erfolgt an hund.fs.lmu.de");
-                ImGui::Spacing();
-                if (ImGui::Button("Cache leeren", ImVec2(160, 0))) {
-                    http_response_code_wiki = 0;
-                    http_response_code_b038 = 0;
-                }
+            ImGui::TextWrapped("HTTP Response from \nfs.lmu.de/:");
+            if (http_response_code_fs > 0 && http_response_code_fs < 400) {
+                ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
+                
+            } else { 
+                ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
             }
+            ImGui::SameLine(0.0f, 15.0f);
+            ImGui::TextWrapped("%d", http_response_code_fs);
+
+            ImGui::TextWrapped("HTTP Response from \nisar.fs.lmu.de/:");
+            if (http_response_code_isar > 0 && http_response_code_isar < 400) {
+                ImGui::Image((void*)(intptr_t)circle_g, ImVec2(16, 16));
+                
+            } else { 
+                ImGui::Image((void*)(intptr_t)circle_r, ImVec2(16, 16));
+            }
+            ImGui::SameLine(0.0f, 15.0f);
+            ImGui::TextWrapped("%d", http_response_code_isar);
+
+            ImGui::Spacing();
+
+            ImGui::TextWrapped("Die Datenübertragung erfolgt an Telegram und an hund.fs.lmu.de");
+            ImGui::Spacing();
+            // if (ImGui::Button("Cache leeren", ImVec2(160, 0))) {
+            //     http_response_code_wiki = 0;
+            //     http_response_code_b038 = 0;
+            // }
+            // }
             // std::cout << "HTTP response from wikipedia:  " << http_response_code;
             ImGui::Spacing();
             ImGui::Separator();

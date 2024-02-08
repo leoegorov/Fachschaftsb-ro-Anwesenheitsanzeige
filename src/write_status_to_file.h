@@ -87,6 +87,17 @@ void send_telegram_message(const std::string& message) {  // TODO: duplicate che
         CURLcode res = curl_easy_perform(curl);
         if(res != CURLE_OK) {
             std::cerr << "curl_easy_perform() failed: " << curl_easy_strerror(res) << std::endl;
+        } else {
+            long http_response_code;
+            curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &http_response_code);
+            int http_response_code_telegram = static_cast<int>(http_response_code);  // Cast to int
+            // std::cout << "HTTP response code: " << http_response_code_telegram << std::endl;
+            if (http_response_code >= 200 && http_response_code < 400) {
+                online = true;
+            } else {
+                online = false;
+            }
+
         }
 
         curl_easy_cleanup(curl);

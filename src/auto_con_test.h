@@ -6,6 +6,11 @@
 #include <mutex>
 #include <thread>
 
+int http_response_code_telegram = 0;
+int http_response_code_fs = 0;
+int http_response_code_isar = 0;
+bool online = true;
+
 void test_connection(const char* url, int* response_code) {
     CURL* curl = curl_easy_init();
     if (curl) {
@@ -25,22 +30,40 @@ void test_connection(const char* url, int* response_code) {
     }
 }
 
-void auto_test_connection(bool* online) {
+void auto_test_connections() {
+    // fs.lmu.de
     int response_code = 0;
-    // test_connection("https://gaf.fs.lmu.de/b038", &response_code); // TODO
     test_connection("https://fs.lmu.de/", &response_code);
-    std::cout << "Auto connection test response code: " << response_code << std::endl;
-    if (response_code >= 200 && response_code < 400) {
-        *online = true;
-    }
-    else {
-        *online = false;
-    }
+    std::cout << "Auto fs.lmu.de connection test response code: " << response_code << std::endl;
+    // if (response_code >= 200 && response_code < 400) {
+    //     http_response_code_fs = true; 
+    // }
+    // else {
+    //     http_response_code_fs = false;
+    // }
+    http_response_code_fs = response_code;
+
+    // isar
+    response_code = 0;
+    test_connection("https://isar.fs.lmu.de:6601", &response_code);
+    std::cout << "Auto isar.fs.lmu.de connection test response code: " << response_code << std::endl;
+    // if (response_code >= 200 && response_code < 400) {
+    //     http_response_code_isar = true; 
+    // }
+    // else {
+    //     http_response_code_isar = false;
+    // }
+    http_response_code_isar = response_code;
+
+    response_code = 0;
+    test_connection("https://api.telegram.org", &response_code);
+    std::cout << "Auto api.telegram.org connection test response code: " << response_code << std::endl;
+    http_response_code_telegram = response_code;
 
     // Sleep for 60 seconds
     std::this_thread::sleep_for(std::chrono::seconds(60));
     // Restart the function
-    auto_test_connection(online);
+    auto_test_connections();
 }
 
 // Callback function:
