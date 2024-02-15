@@ -6,6 +6,7 @@
     * einen Web-Server
     * SpaceAPI
     * Telegram
+* Weitere config siehe https://gaf.fs.lmu.de/wiki/FS/AK/IT/Anwesenheit
 
 ![Anwesenheits-Automat](./anwesenheit_automat.jpg)
 
